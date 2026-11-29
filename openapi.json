@@ -3219,8 +3219,8 @@
                 "tags": [
                     "Client API v2"
                 ],
-                "summary": "Estimate the price of a synchronous transcription",
-                "description": "Estimate the price of a synchronous transcription. Provide one of: duration_seconds or source_file. Billed per second of audio. Nothing is charged for the quote. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
+                "summary": "Estimate the price of a fast transcription",
+                "description": "Estimate the price of a fast transcription of a short audio clip. Provide one of: duration_seconds or source_file. Billed per second of audio. Nothing is charged for the quote. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
                 "operationId": "estimateTranscriptionSyncPrice",
                 "parameters": [
                     {
@@ -4849,8 +4849,8 @@
                 "tags": [
                     "Client API v2"
                 ],
-                "summary": "Transcribe a short audio clip synchronously",
-                "description": "Transcribe an audio clip of up to 60 seconds and get the text in the response. Synchronous: no job, no polling, no webhook. The language is detected automatically. For longer audio, or for URL sources, use POST /api/v2/audio/transcriptions. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
+                "summary": "Fast transcription for short audio clips",
+                "description": "Fast transcription for short audio clips such as voice notes and voice commands: the text comes back in the response. Synchronous: no job, no polling, no webhook. The language is detected automatically. Clips must fit the current limits on length and size (see https://docs.deapi.ai/api/v2/audio/transcriptions-sync#limits). For longer audio, or for URL sources, use POST /api/v2/audio/transcriptions. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
                 "operationId": "createTranscriptionSync",
                 "parameters": [
                     {
@@ -4990,7 +4990,7 @@
                         "description": "Synchronous transcription is not available for this account."
                     },
                     "422": {
-                        "description": "Validation failed. On `source_file`: the audio is longer than 60 seconds (send it to POST /api/v2/audio/transcriptions instead), or the file is empty, unreadable, of an unsupported type or over 16 MiB. On `model`: the account has no access to synchronous transcription (\"This model is not available on your plan.\"). On `balance`: not enough balance.",
+                        "description": "Validation failed. On `source_file`: the clip is too long for synchronous transcription (the message states the current limit; send it to POST /api/v2/audio/transcriptions instead), or the file is empty, unreadable, of an unsupported type or too large. On `model`: the account has no access to synchronous transcription (\"This model is not available on your plan.\"). On `balance`: not enough balance.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10597,14 +10597,14 @@
                 "type": "object"
             },
             "TranscribeSyncRequestBody": {
-                "description": "An audio clip of up to 60 seconds and 16 MiB, uploaded as `source_file`. There is no URL source and no language parameter: the model detects the language and returns it. Audio longer than 60 seconds is rejected with 422 on `source_file`; send it to POST /api/v2/audio/transcriptions instead, which takes the same field names.",
+                "description": "Fast transcription for short audio clips. One audio clip, uploaded as `source_file`, within the current limits on clip length and file size (see https://docs.deapi.ai/api/v2/audio/transcriptions-sync#limits). There is no URL source and no language parameter: the model detects the language and returns it. A clip that is too long is rejected with 422 on `source_file`, and the message states the current limit; send longer audio to POST /api/v2/audio/transcriptions, which takes the same field names.",
                 "required": [
                     "model",
                     "source_file"
                 ],
                 "properties": {
                     "source_file": {
-                        "description": "Audio file to transcribe, up to 60 seconds and 16 MiB. Accepted types: audio/aac, audio/mpeg, audio/mp4, audio/x-m4a, audio/ogg, audio/wav, audio/webm, audio/flac, video/webm, video/mp4. Browser voice recordings (WebM, MP4) are accepted as they are.",
+                        "description": "Short audio clip to transcribe, within the current limits on clip length and file size (see https://docs.deapi.ai/api/v2/audio/transcriptions-sync#limits). Accepted types: audio/aac, audio/mpeg, audio/mp4, audio/x-m4a, audio/ogg, audio/wav, audio/webm, audio/flac, video/webm, video/mp4. Browser voice recordings (WebM, MP4) are accepted as they are.",
                         "type": "string",
                         "format": "binary"
                     },
@@ -10670,7 +10670,7 @@
                         ],
                         "properties": {
                             "source_file": {
-                                "description": "Audio file to quote, with the same limits as on POST /api/v2/audio/transcriptions/sync. Mutually exclusive with `duration_seconds`.",
+                                "description": "Audio clip to quote, with the same limits as on POST /api/v2/audio/transcriptions/sync. Mutually exclusive with `duration_seconds`.",
                                 "type": "string",
                                 "format": "binary"
                             },

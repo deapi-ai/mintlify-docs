@@ -1,31 +1,44 @@
 ---
-title: "Synchronous Transcription"
+title: "Fast Transcription for Short Audio"
 openapi: "/openapi.json POST /api/v2/audio/transcriptions/sync"
-description: "Transcribe an audio clip of up to 60 seconds and get the text in the same response — no job, no polling."
+description: "Fast transcription for short audio clips such as voice notes, voice commands and short recordings. The text comes back in the same response, with no job and no polling."
 ---
 
-Upload a short audio clip and get the transcript back in the response body. Built for voice notes, voice commands and other short recordings where you need the text right away. For longer audio, or for URL sources such as YouTube or TikTok, use [Audio/Video Transcription](/api/v2/audio/transcriptions).
+Fast transcription for **short audio clips**: voice notes, voice commands and other short recordings where you need the text right away. Upload the clip and the transcript comes back in the response body. Clips have to fit the current [limits](#limits). For longer audio, or for URL sources such as YouTube or TikTok, use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions).
 
 <Warning>
   **Limited availability.** Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
 </Warning>
 
 <Info>
-  **Synchronous.** The transcript comes back in the response body — typically in about 1.5 seconds for 10 seconds of audio. There is no job to poll, no webhook and no WebSocket event; `request_id` in the response is only an identifier for support. The amount charged is returned in `price`.
+  **Synchronous.** The transcript comes back in the response body, typically in about 1.5 seconds for 10 seconds of audio. There is no job to poll, no webhook and no WebSocket event. `request_id` in the response is only an identifier for support. The amount charged is returned in `price`.
 </Info>
+
+### Limits
+
+<Note>
+  These are the current limits. They are set by the API and may change. This section is where they are kept up to date.
+</Note>
+
+| Limit | Current value |
+| --- | --- |
+| Audio length | up to **60 seconds** |
+| File size | up to **16 MiB** |
+
+A clip over a limit is rejected with `422` on `source_file`, and the message states the current limit. Send such audio to the regular [Audio/Video Transcription](/api/v2/audio/transcriptions), which takes the same field names.
 
 ### Input
 
 Send `multipart/form-data` with:
 
-- **`source_file`** — the audio, up to **60 seconds** and **16 MiB**. Accepted types: `audio/aac`, `audio/mpeg`, `audio/mp4`, `audio/x-m4a`, `audio/ogg`, `audio/wav`, `audio/webm`, `audio/flac`, `video/webm` and `video/mp4`. Voice recordings made in the browser (WebM or MP4) can be sent as they are.
-- **`model`** — `FluidSpeechPro`.
-- **`include_ts`** — `true` to get timestamps in `segments` (default `false`).
-- **`ts_level`** — `segment` (default) or `word`. Only applies with `include_ts=true`; `word` adds a `words` list to every segment.
+- **`source_file`** is the audio clip, within the [limits](#limits). Accepted types: `audio/aac`, `audio/mpeg`, `audio/mp4`, `audio/x-m4a`, `audio/ogg`, `audio/wav`, `audio/webm`, `audio/flac`, `video/webm` and `video/mp4`. Voice recordings made in the browser (WebM or MP4) can be sent as they are.
+- **`model`** is `FluidSpeechPro`.
+- **`include_ts`** set to `true` returns timestamps in `segments` (default `false`).
+- **`ts_level`** is `segment` (default) or `word`. It only applies with `include_ts=true`, and `word` adds a `words` list to every segment.
 
 There is no language parameter: the model detects the language of the clip (25 European languages) and returns it in `language`.
 
-Always send `Accept: application/json` — without it, a validation error is answered with a redirect instead of JSON.
+Always send `Accept: application/json`. Without it, a validation error is answered with a redirect instead of JSON.
 
 ### Example
 
@@ -69,7 +82,7 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
 ```
 
 - `ts_level` and `segments` are present only when `include_ts=true`. With `ts_level=segment`, segments carry no `words`.
-- `duration` is the length of the audio in seconds, as a float — this is what is billed.
+- `duration` is the length of the audio in seconds, as a float. This is what is billed.
 - Words keep their punctuation (`"note."`), and a short clip may come back as a single segment.
 
 ### Errors
@@ -77,15 +90,16 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
 | Status | When |
 | --- | --- |
 | `404` | Synchronous transcription is not available for your account. |
-| `422` | `errors.source_file`: the audio is longer than 60 seconds — send it to [`POST /api/v2/audio/transcriptions`](/api/v2/audio/transcriptions) instead, which takes the same field names — or the file is empty, unreadable, of an unsupported type or over 16 MiB. |
-| `422` | `errors.model`: `This model is not available on your plan.` — your account has no access to synchronous transcription. |
-| `422` | `errors.balance`: `Not enough balance.` — top up and retry. |
+| `422` | `errors.source_file`: the clip is too long for synchronous transcription (the message states the current limit). Send it to the regular [Audio/Video Transcription](/api/v2/audio/transcriptions) instead. |
+| `422` | `errors.source_file`: the file is empty, unreadable, of an unsupported type or over the size [limit](#limits). |
+| `422` | `errors.model`: `This model is not available on your plan.` Your account has no access to synchronous transcription. |
+| `422` | `errors.balance`: `Not enough balance.` Top up and retry. |
 | `429` | Rate limit reached. Synchronous transcription counts against the transcription rate limit; read the `X-RateLimit-*` response headers and see [Limits & Quotas](/limits-and-quotas). |
 
 ### Pricing
 
-Billed per second of audio, from the `duration` in the response. Use [Synchronous Transcription Price](/api/v2/audio/transcriptions-sync-price) to get a quote before sending the clip.
+Billed per second of audio, from the `duration` in the response. Use [Fast Transcription Price](/api/v2/audio/transcriptions-sync-price) to get a quote before sending the clip.
 
 <Tip>
-  **Sync or async?** Use this endpoint for clips of up to 60 seconds when you need the text immediately. For anything longer, for URL sources, or when you need diarization or source metadata, use [Audio/Video Transcription](/api/v2/audio/transcriptions).
+  **Fast or regular?** Use this endpoint for short clips when you need the text immediately. For longer audio, for URL sources, or when you need diarization or source metadata, use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions).
 </Tip>

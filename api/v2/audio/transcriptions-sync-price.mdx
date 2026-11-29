@@ -1,9 +1,9 @@
 ---
-title: "Synchronous Transcription Price Calculation"
+title: "Fast Transcription Price Calculation"
 openapi: "/openapi.json POST /api/v2/audio/transcriptions/sync/price"
 ---
 
-Estimate the cost of a [synchronous transcription](/api/v2/audio/transcriptions-sync) before sending the clip. Nothing is charged for the quote.
+Estimate the cost of a [fast transcription of a short audio clip](/api/v2/audio/transcriptions-sync) before sending it. Nothing is charged for the quote.
 
 <Warning>
   **Limited availability.** Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
@@ -11,7 +11,7 @@ Estimate the cost of a [synchronous transcription](/api/v2/audio/transcriptions-
 
 Quote from one of two inputs, sent as `multipart/form-data` together with `model`: a bare `duration_seconds`, or the `source_file` itself. Sending both is rejected with `422`.
 
-Synchronous transcription is billed per second of audio, and timestamps (`include_ts`, `ts_level`) do not change the price, so the quote needs only the length of the clip.
+Synchronous transcription is billed per second of audio. Timestamps (`include_ts`, `ts_level`) do not change the price, so the quote needs only the length of the clip.
 
 ```bash
 curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync/price" \
