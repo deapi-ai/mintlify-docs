@@ -3274,7 +3274,7 @@
                                         "data": {
                                             "properties": {
                                                 "price": {
-                                                    "description": "Calculated price for the transcription, in USD",
+                                                    "description": "Calculated price for the transcription, in USD. The example value is only an illustration, not the rate.",
                                                     "type": "number",
                                                     "format": "float",
                                                     "example": 0.024
@@ -10721,7 +10721,7 @@
                                 "example": "en"
                             },
                             "price": {
-                                "description": "Amount charged for this request, in USD.",
+                                "description": "Amount charged for this request, in USD. The example values are only an illustration, not the rate.",
                                 "type": "number",
                                 "format": "float",
                                 "example": 0.003812

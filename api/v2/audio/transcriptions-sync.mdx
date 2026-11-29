@@ -57,7 +57,7 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
   -F "ts_level=word"
 ```
 
-```json Response
+```json Example response
 {
   "data": {
     "request_id": "0d9e7b42-5c18-4f3a-8b6d-2e1a9c7f4b85",
@@ -89,6 +89,7 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
 - `ts_level` and `segments` are present only when `include_ts=true`. With `ts_level=segment`, segments carry no `words`.
 - `duration` is the length of the audio in seconds, as a float. This is what is billed.
 - Words keep their punctuation (`"note."`), and a short clip may come back as a single segment.
+- `price` in this example is only an illustration. Use [Fast Transcription Price](/api/v2/audio/transcriptions-sync-price) to get the price for your account.
 
 ### Errors
 
