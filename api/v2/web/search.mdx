@@ -38,6 +38,10 @@ Optional fields are **omitted** from a result when the page does not provide the
 - **`published_after`** / **`published_before`** — ISO 8601 date or date-time; `published_before` cannot be earlier than `published_after`.
 - **`country`** — ISO 3166-1 alpha-2 code (`US`, `DE`, `PL`), any case. A **preference, not a filter**: it nudges the ranking towards that region, while the language of `query` weighs far more. To restrict results to a country, use `only_domains` or write the query in its language.
 
+<Warning>
+  A top-level field the API does not know is **ignored without an error**. A misspelt filter — `only_domain` instead of `only_domains` — is accepted with 200 and the search runs unfiltered, so check the spelling when a filter seems to have no effect.
+</Warning>
+
 ### Example
 
 ```bash
@@ -85,6 +89,20 @@ A call that fails is not charged.
 | `422` | Invalid parameter, `summary` or `freshness_hours` in `quick` mode, insufficient balance (`code: insufficient_balance`) or a query rejected by the content policy (`code: content_rejected`). |
 | `429` | Rate limit reached, or too many web calls of your account in progress at once (`code: concurrency_limited`) — wait for one to finish. Honour `Retry-After`. |
 | `503` | The search could not be completed. `code` says why: `capacity` (retry after `Retry-After`), `timeout`, `unavailable` or `upstream_error`. |
+
+A validation error lists the rejected fields in `errors` — an object that maps each field to its messages, not an array. The status code is not repeated in the body.
+
+```json 422
+{
+  "message": "The query field is required. (and 1 more error)",
+  "errors": {
+    "query": ["The query field is required."],
+    "limit": ["The limit field must not be greater than 25."]
+  }
+}
+```
+
+`include` is an object and takes only `text`, `excerpts`, `summary` and `freshness_hours`. Any other key is refused with 422, and the message then reads `The include field must be an array.` — it means the key is not recognised, not that you should send an array.
 
 ### Pricing
 
