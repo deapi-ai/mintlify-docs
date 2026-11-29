@@ -24,8 +24,9 @@ Fast transcription for **short audio clips**: voice notes, voice commands and ot
 | --- | --- |
 | Audio length | up to **60 seconds** |
 | File size | up to **16 MiB** |
+| `duration_seconds` on [the price endpoint](/api/v2/audio/transcriptions-sync-price) | up to **60** |
 
-A clip over a limit is rejected with `422` on `source_file`, and the message states the current limit. Send such audio to the regular [Audio/Video Transcription](/api/v2/audio/transcriptions), which takes the same field names.
+A clip over a limit is rejected with `422` on `source_file`, and the message states the current limit. Send such audio to the regular [Audio/Video Transcription](/api/v2/audio/transcriptions), which takes the same field names. A quote for a longer duration is rejected with `422` as well (`The duration seconds field must not be greater than 60.`).
 
 ### Input
 
@@ -36,7 +37,11 @@ Send `multipart/form-data` with:
 - **`include_ts`** set to `true` returns timestamps in `segments` (default `false`).
 - **`ts_level`** is `segment` (default) or `word`. It only applies with `include_ts=true`, and `word` adds a `words` list to every segment.
 
-There is no language parameter: the model detects the language of the clip (25 European languages) and returns it in `language`.
+There is no language parameter: the language of the clip is detected automatically and returned in `language`.
+
+<Note>
+  This model is not listed by [GET /models](/api/v2/utilities/models); use `model: FluidSpeechPro`.
+</Note>
 
 Always send `Accept: application/json`. Without it, a validation error is answered with a redirect instead of JSON.
 
@@ -94,7 +99,7 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
 | `422` | `errors.source_file`: the file is empty, unreadable, of an unsupported type or over the size [limit](#limits). |
 | `422` | `errors.model`: `This model is not available on your plan.` Your account has no access to synchronous transcription. |
 | `422` | `errors.balance`: `Not enough balance.` Top up and retry. |
-| `429` | Rate limit reached. Synchronous transcription counts against the transcription rate limit; read the `X-RateLimit-*` response headers and see [Limits & Quotas](/limits-and-quotas). |
+| `429` | Rate limit reached. Synchronous transcription counts against the same rate limit as audio transcription; read the `X-RateLimit-*` response headers and see [Limits & Quotas](/limits-and-quotas). |
 
 ### Pricing
 

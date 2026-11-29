@@ -10609,7 +10609,7 @@
                         "format": "binary"
                     },
                     "model": {
-                        "description": "The synchronous transcription model. `FluidSpeechPro` is the only one today.",
+                        "description": "The synchronous transcription model. `FluidSpeechPro` is the only one today. It is not listed by GET /api/v2/models.",
                         "type": "string",
                         "example": "FluidSpeechPro"
                     },
@@ -10650,7 +10650,7 @@
                         ],
                         "properties": {
                             "duration_seconds": {
-                                "description": "Length of the audio in seconds. Mutually exclusive with `source_file`.",
+                                "description": "Length of the audio in seconds, within the same limit as the clip length on POST /api/v2/audio/transcriptions/sync (see https://docs.deapi.ai/api/v2/audio/transcriptions-sync#limits); a longer duration is rejected with 422. Mutually exclusive with `source_file`.",
                                 "type": "number",
                                 "example": 60
                             },
