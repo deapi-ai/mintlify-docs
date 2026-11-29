@@ -20,7 +20,7 @@ Example pricing is shown below for reference; exact, up-to-date rates are always
 | Image Generation (Flux.2 Klein 4B BF16) | resolution × steps | 0.00186 USD for 512x512, 4 steps | `POST /api/v2/images/generations` |
 | Image Edit | steps (style transfer) | ~0.0179 USD for 512x512, 20 steps | `POST /api/v2/images/edits` |
 | Text-to-Speech (TTS) | number of characters | 0.77 USD per 1 M characters | `POST /api/v2/audio/speech` |
-| Text-to-Music | duration \+ inference steps | Use `/price` endpoint | `POST /api/v2/audio/music` |
+| Text-to-Music | generated duration \+ inference steps | Use `/price` endpoint (maximum) | `POST /api/v2/audio/music` |
 | Video Generation | video duration \+ resolution | 0.001737 USD for 2s, 256×256 | `POST /api/v2/videos/generations` |
 | Video Animation (Image-to-Video) | source image \+ motion interpolation | 0.001737 USD for 2s, 256×256 | `POST /api/v2/videos/animations` |
 | Transcription (URL \+ file, all sources) | duration | from 0.05 USD per hour | `POST /api/v2/audio/transcriptions` |
@@ -86,10 +86,11 @@ A failed job is normally refunded — `refunded: true` and `price.amount: 0`. No
 **Text-to-Music (Music Generation)**
 
 - Price depends on track duration and the number of inference steps. Duration is model-specific: **10–300 s** on `AceStep_1_5_XL_Turbo_INT8` and **30–300 s** on `AceStep_1_5_XL_Base_INT8` (read `min_duration` / `max_duration` from the models endpoint for the current range).
-- `MiniMaxMusic3_11B_INT8` accepts **20–300 s** with steps fixed at 30. On this model `duration` is an upper limit: the song ends on its own when the lyrics run out, but the price is always for the duration you request.
+- `MiniMaxMusic3_11B_INT8` accepts **20–300 s** with steps fixed at 30. On this model `duration` is an upper limit: the song ends on its own when the lyrics run out.
+- **Billed by the length actually generated.** The `/price` quote is for the requested `duration` and is the maximum: it is charged at submission, and if the track comes out shorter, the difference is returned once the result is stored (very short tracks are billed at a short minimum length). The final charge is `price` in the job result and in the `job.completed` webhook.
 - We recommend the XL models: `AceStep_1_5_XL_Turbo_INT8` (fast, 8 steps) and `AceStep_1_5_XL_Base_INT8` (more steps, higher quality).
 - Turbo models use fewer steps (e.g. 8) and are cheaper; base models use more steps (e.g. 32\+) for higher quality.
-- Use the `/price` endpoint with your `model`, `duration`, and `inference_steps` to get exact pricing before generation.
+- Use the `/price` endpoint with your `model`, `duration`, and `inference_steps` to get the maximum price before generation.
 
 **Text-to-Video**
 

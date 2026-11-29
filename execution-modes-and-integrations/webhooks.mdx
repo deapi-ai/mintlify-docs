@@ -153,7 +153,7 @@ All webhook requests include these headers:
         "error_reason": "TIMEOUT",
         "retryable": true,
         "refunded": true,
-        "price": { "amount": 0.0234, "is_estimated": false }
+        "price": { "amount": 0, "is_estimated": false }
       }
     }
     ```
@@ -168,13 +168,13 @@ All webhook requests include these headers:
     | `data.error_code` | string | Coarse failure category |
     | `data.error_reason` | string | Actionable failure reason — **open list**, see below |
     | `data.retryable` | boolean | Whether resubmitting the identical request could succeed |
-    | `data.refunded` | boolean | Refund state at the moment the failure was recorded. The refund may be booked moments later, so this can read `false` for a job that does get refunded. |
-    | `data.price` | object \| null | Charge at the moment the failure was recorded, before any refund. |
-    | `data.price.amount` | number | Credits charged at that moment. |
+    | `data.refunded` | boolean | Whether the charge for this job was returned. Final: the refund is booked before the webhook is sent. |
+    | `data.price` | object \| null | What this request cost you, in credits, after any refund — the same figure `GET /api/v2/jobs/{request_id}` reports. A refunded request reports `0`. |
+    | `data.price.amount` | number | Credits charged, after any refund. |
     | `data.price.is_estimated` | boolean | Always `false` on `job.failed`. |
 
     <Note>
-      For the final refund state and charge, read `GET /api/v2/jobs/{request_id}` — it is authoritative.
+      `refunded` and `price` on `job.failed` are final: the refund is booked before the webhook is sent, so you don't need to re-read the job to learn whether you were charged.
     </Note>
 
     **`error_code` — coarse category:**
@@ -203,7 +203,7 @@ All webhook requests include these headers:
     </Warning>
 
     <Note>
-      `refunded: false` covers two different situations: a charge that was deliberately kept, and a job that failed before it was ever charged. It does not by itself mean you were billed.
+      `refunded: false` covers two different situations: a charge that was deliberately kept, and a job that failed before it was ever charged. It does not by itself mean you were billed: check `price.amount`, or `GET /api/v2/jobs/{request_id}`, which is the reference for a job that was never charged.
     </Note>
   </Tab>
 </Tabs>

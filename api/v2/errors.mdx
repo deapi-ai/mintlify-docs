@@ -13,6 +13,7 @@ deAPI uses conventional HTTP response codes to indicate the success or failure o
 | `401` | Unauthorized          | Invalid or missing API key.                                       |
 | `403` | Forbidden             | Account suspended. Returned before validation on endpoints that spend credits; `/price` endpoints are not gated. |
 | `404` | Not Found             | The requested resource (job, route) does not exist.               |
+| `410` | Gone                  | The requested model has been retired. The body names the replacement. |
 | `413` | Payload Too Large     | Request body exceeded the upload cap. See [Limits & Quotas](/limits-and-quotas#file-uploads). |
 | `422` | Unprocessable Entity  | Request validation failed. Check the `errors` object for details. |
 | `429` | Too Many Requests     | Rate limit exceeded.                                              |
@@ -92,8 +93,37 @@ Returned when the requested resource doesn't exist. Two different bodies are pos
 **Solution:** Verify the `request_id`, and take API paths from the [API Overview](/api/v2/overview) — documentation URLs such as `/api/v2/utilities/balance` are not API routes (the real one is `/api/v2/account/balance`).
 
 <Note>
-  An unknown **model** is not a `404` — it fails validation and returns `422` with `errors.model`.
+  An unknown **model** is not a `404` — it fails validation and returns `422` with `errors.model`. A **retired** model returns `410`, see below.
 </Note>
+
+---
+
+### 410 Gone (retired model)
+
+Returned when the request names a model that has been retired. Nothing is created and nothing is charged. The same answer comes from the model's `/price` endpoint.
+
+```json
+{
+  "message": "Model old-model has been retired. Use new-model instead. Check available models: GET /api/v2/models.",
+  "code": "model_retired",
+  "retired_at": "2026-11-30",
+  "replacement": "new-model"
+}
+```
+
+<ResponseField name="code" type="string">
+  Always `model_retired`. Match on this, not on the message text.
+</ResponseField>
+
+<ResponseField name="retired_at" type="string">
+  The date the model was retired (`YYYY-MM-DD`).
+</ResponseField>
+
+<ResponseField name="replacement" type="string | null">
+  The slug of the active model to use instead, or `null` when there is none.
+</ResponseField>
+
+**Solution:** Switch to `replacement`, or pick another model from the [Model Selection](/api/v2/utilities/models) endpoint.
 
 ---
 
