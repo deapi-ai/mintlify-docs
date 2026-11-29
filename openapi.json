@@ -3214,6 +3214,107 @@
                 ]
             }
         },
+        "/api/v2/audio/transcriptions/sync/price": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Estimate the price of a synchronous transcription",
+                "description": "Estimate the price of a synchronous transcription. Provide one of: duration_seconds or source_file. Billed per second of audio. Nothing is charged for the quote. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
+                "operationId": "estimateTranscriptionSyncPrice",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptHeader"
+                    }
+                ],
+                "requestBody": {
+                    "description": "Synchronous transcription price calculation parameters",
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TranscribeSyncPriceRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Calculated price for the synchronous transcription.",
+                        "headers": {
+                            "X-RateLimit-Policy": {
+                                "$ref": "#/components/headers/X-RateLimit-Policy"
+                            },
+                            "X-RateLimit-Source": {
+                                "$ref": "#/components/headers/X-RateLimit-Source"
+                            },
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Daily-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Limit"
+                            },
+                            "X-RateLimit-Daily-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Remaining"
+                            },
+                            "X-RateLimit-Daily-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Reset"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "price": {
+                                                    "description": "Calculated price for the transcription, in USD",
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 0.024
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Synchronous transcription is not available for this account."
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitExceeded"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/v2/audio/music/price": {
             "post": {
                 "tags": [
@@ -4725,6 +4826,202 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitExceeded"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AccountSuspended"
+                    },
+                    "402": {
+                        "$ref": "#/components/responses/KeyLimitExceeded"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v2/audio/transcriptions/sync": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Transcribe a short audio clip synchronously",
+                "description": "Transcribe an audio clip of up to 60 seconds and get the text in the response. Synchronous: no job, no polling, no webhook. The language is detected automatically. For longer audio, or for URL sources, use POST /api/v2/audio/transcriptions. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
+                "operationId": "createTranscriptionSync",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptHeader"
+                    }
+                ],
+                "requestBody": {
+                    "description": "Audio clip and options.",
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TranscribeSyncRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The transcript.",
+                        "headers": {
+                            "X-RateLimit-Policy": {
+                                "$ref": "#/components/headers/X-RateLimit-Policy"
+                            },
+                            "X-RateLimit-Source": {
+                                "$ref": "#/components/headers/X-RateLimit-Source"
+                            },
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Daily-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Limit"
+                            },
+                            "X-RateLimit-Daily-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Remaining"
+                            },
+                            "X-RateLimit-Daily-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Reset"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranscribeSyncResponse"
+                                },
+                                "examples": {
+                                    "text": {
+                                        "summary": "Text only",
+                                        "value": {
+                                            "data": {
+                                                "request_id": "6b1c3f0e-2d7a-4a8e-9c51-0f4e8d2b7a13",
+                                                "transcription": "Hi, this is a short voice note to test synchronous transcription.",
+                                                "duration": 9.528,
+                                                "language": "en",
+                                                "price": 0.003812
+                                            }
+                                        }
+                                    },
+                                    "word_timestamps": {
+                                        "summary": "With word timestamps (include_ts=true, ts_level=word)",
+                                        "value": {
+                                            "data": {
+                                                "request_id": "0d9e7b42-5c18-4f3a-8b6d-2e1a9c7f4b85",
+                                                "transcription": "Hi, this is a short voice note.",
+                                                "duration": 2.3,
+                                                "language": "en",
+                                                "price": 0.00092,
+                                                "ts_level": "word",
+                                                "segments": [
+                                                    {
+                                                        "start": 0,
+                                                        "end": 2.1,
+                                                        "text": "Hi, this is a short voice note.",
+                                                        "words": [
+                                                            {
+                                                                "word": "Hi,",
+                                                                "start": 0,
+                                                                "end": 0.42
+                                                            },
+                                                            {
+                                                                "word": "this",
+                                                                "start": 0.42,
+                                                                "end": 0.7
+                                                            },
+                                                            {
+                                                                "word": "is",
+                                                                "start": 0.7,
+                                                                "end": 0.86
+                                                            },
+                                                            {
+                                                                "word": "a",
+                                                                "start": 0.86,
+                                                                "end": 0.96
+                                                            },
+                                                            {
+                                                                "word": "short",
+                                                                "start": 0.96,
+                                                                "end": 1.32
+                                                            },
+                                                            {
+                                                                "word": "voice",
+                                                                "start": 1.32,
+                                                                "end": 1.68
+                                                            },
+                                                            {
+                                                                "word": "note.",
+                                                                "start": 1.68,
+                                                                "end": 2.1
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Synchronous transcription is not available for this account."
+                    },
+                    "422": {
+                        "description": "Validation failed. On `source_file`: the audio is longer than 60 seconds (send it to POST /api/v2/audio/transcriptions instead), or the file is empty, unreadable, of an unsupported type or over 16 MiB. On `model`: the account has no access to synchronous transcription (\"This model is not available on your plan.\"). On `balance`: not enough balance.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "description": "General error message",
+                                            "type": "string",
+                                            "example": "The selected model does not support Text To Image."
+                                        },
+                                        "code": {
+                                            "description": "Only on a refusal for want of funds: `insufficient_balance`. Absent on every other validation failure.",
+                                            "type": "string",
+                                            "example": "insufficient_balance",
+                                            "enum": [
+                                                "insufficient_balance"
+                                            ]
+                                        },
+                                        "errors": {
+                                            "description": "Detailed validation errors by field. A model your plan does not cover is reported on the \"model\" field with the message \"This model is not available on your plan. Please upgrade to access it.\" Such a model is also omitted from GET /models.",
+                                            "type": "object",
+                                            "example": {
+                                                "source_file": [
+                                                    "The audio is 66.0 s long; synchronous transcription takes up to 60 s."
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/RateLimitExceeded"
@@ -10295,6 +10592,206 @@
                     "include": {
                         "$ref": "#/components/schemas/WebContentOptions",
                         "description": "Page content to return with each result. Omit it for links, titles and metadata only."
+                    }
+                },
+                "type": "object"
+            },
+            "TranscribeSyncRequestBody": {
+                "description": "An audio clip of up to 60 seconds and 16 MiB, uploaded as `source_file`. There is no URL source and no language parameter: the model detects the language and returns it. Audio longer than 60 seconds is rejected with 422 on `source_file`; send it to POST /api/v2/audio/transcriptions instead, which takes the same field names.",
+                "required": [
+                    "model",
+                    "source_file"
+                ],
+                "properties": {
+                    "source_file": {
+                        "description": "Audio file to transcribe, up to 60 seconds and 16 MiB. Accepted types: audio/aac, audio/mpeg, audio/mp4, audio/x-m4a, audio/ogg, audio/wav, audio/webm, audio/flac, video/webm, video/mp4. Browser voice recordings (WebM, MP4) are accepted as they are.",
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "model": {
+                        "description": "The synchronous transcription model. `FluidSpeechPro` is the only one today.",
+                        "type": "string",
+                        "example": "FluidSpeechPro"
+                    },
+                    "include_ts": {
+                        "description": "Return timestamps in `segments`. Without it the response carries only the full text.",
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "example": false,
+                        "default": false
+                    },
+                    "ts_level": {
+                        "description": "Timestamp granularity. Only applies when `include_ts` is true, otherwise ignored. `segment` returns one entry per segment; `word` adds a `words` list to every segment.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "word",
+                        "default": "segment",
+                        "enum": [
+                            "segment",
+                            "word",
+                            null
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "TranscribeSyncPriceRequestBody": {
+                "description": "Exactly ONE input per request: `duration_seconds` or `source_file`. Sending both, or neither, is a 422. Transcription is billed per second of audio.",
+                "oneOf": [
+                    {
+                        "title": "From a known duration",
+                        "required": [
+                            "duration_seconds",
+                            "model"
+                        ],
+                        "properties": {
+                            "duration_seconds": {
+                                "description": "Length of the audio in seconds. Mutually exclusive with `source_file`.",
+                                "type": "number",
+                                "example": 60
+                            },
+                            "model": {
+                                "description": "The synchronous transcription model. `FluidSpeechPro` is the only one today.",
+                                "type": "string",
+                                "example": "FluidSpeechPro"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    {
+                        "title": "From an uploaded file",
+                        "required": [
+                            "source_file",
+                            "model"
+                        ],
+                        "properties": {
+                            "source_file": {
+                                "description": "Audio file to quote, with the same limits as on POST /api/v2/audio/transcriptions/sync. Mutually exclusive with `duration_seconds`.",
+                                "type": "string",
+                                "format": "binary"
+                            },
+                            "model": {
+                                "description": "The synchronous transcription model. `FluidSpeechPro` is the only one today.",
+                                "type": "string",
+                                "example": "FluidSpeechPro"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "TranscribeSyncResponse": {
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "required": [
+                            "request_id",
+                            "transcription",
+                            "duration",
+                            "language",
+                            "price"
+                        ],
+                        "properties": {
+                            "request_id": {
+                                "description": "Identifier of the request, for support. There is no job to poll.",
+                                "type": "string",
+                                "format": "uuid",
+                                "example": "6b1c3f0e-2d7a-4a8e-9c51-0f4e8d2b7a13"
+                            },
+                            "transcription": {
+                                "description": "The full transcript.",
+                                "type": "string",
+                                "example": "Hi, this is a short voice note to test synchronous transcription."
+                            },
+                            "duration": {
+                                "description": "Length of the audio in seconds. This is what is billed.",
+                                "type": "number",
+                                "format": "float",
+                                "example": 9.528
+                            },
+                            "language": {
+                                "description": "Language detected in the audio, as an ISO 639-1 code.",
+                                "type": "string",
+                                "example": "en"
+                            },
+                            "price": {
+                                "description": "Amount charged for this request, in USD.",
+                                "type": "number",
+                                "format": "float",
+                                "example": 0.003812
+                            },
+                            "ts_level": {
+                                "description": "Timestamp granularity of `segments`. Present only when `include_ts` was true.",
+                                "type": "string",
+                                "enum": [
+                                    "segment",
+                                    "word"
+                                ],
+                                "example": "word"
+                            },
+                            "segments": {
+                                "description": "Timed segments. Present only when `include_ts` was true. A short clip may come back as a single segment.",
+                                "type": "array",
+                                "items": {
+                                    "required": [
+                                        "start",
+                                        "end",
+                                        "text"
+                                    ],
+                                    "properties": {
+                                        "start": {
+                                            "description": "Start, in seconds.",
+                                            "type": "number",
+                                            "example": 0
+                                        },
+                                        "end": {
+                                            "description": "End, in seconds.",
+                                            "type": "number",
+                                            "example": 9.02
+                                        },
+                                        "text": {
+                                            "description": "Text of the segment.",
+                                            "type": "string",
+                                            "example": "Hi, this is a short voice note to test synchronous transcription."
+                                        },
+                                        "words": {
+                                            "description": "Words with their timing. Present only when `ts_level` is `word`. Words keep their punctuation.",
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "word",
+                                                    "start",
+                                                    "end"
+                                                ],
+                                                "properties": {
+                                                    "word": {
+                                                        "type": "string",
+                                                        "example": "Hi,"
+                                                    },
+                                                    "start": {
+                                                        "type": "number",
+                                                        "example": 0
+                                                    },
+                                                    "end": {
+                                                        "type": "number",
+                                                        "example": 0.42
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"

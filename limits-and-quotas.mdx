@@ -80,7 +80,7 @@ Basic accounts have conservative limits designed for testing and evaluation. For
 | `/api/v2/web/search`, `/api/v2/web/contents` | — | 2 | 50 |
 
 <Note>
-  In v2 audio and video transcription use a single endpoint (`/api/v2/audio/transcriptions`). Check the limits for the selected model in the table above.
+  In v2 audio and video transcription use a single endpoint (`/api/v2/audio/transcriptions`). Check the limits for the selected model in the table above. [Synchronous transcription](/api/v2/audio/transcriptions-sync) (`/api/v2/audio/transcriptions/sync`) counts against the transcription rate limit as well; read the `X-RateLimit-*` response headers for the figures that apply to it.
 </Note>
 
 #### Utility Endpoints
