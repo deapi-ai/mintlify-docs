@@ -555,7 +555,7 @@ Most models accept all of these values. Any other value answers `400 invalid_val
   **Exceptions.** `glm-5.3` accepts only `low`, `high` and `max`: it cannot turn reasoning off, so leave room in `max_tokens` for its reasoning. `gpt-6-luna` accepts every value except `minimal`; use `none` to turn its reasoning off. An unsupported value answers `400`, and the error message lists the values the model supports.
 </Note>
 
-**Multi-turn conversations on `seed-2.x` models.** `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro` and `seed-2.1-turbo` also return `reasoning_details` on the assistant message. When you continue the conversation, send that assistant message back with `reasoning_details` unchanged, so the model can pick up its earlier reasoning.
+**Multi-turn conversations on `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`.** These three models also return `reasoning_details` on the assistant message. When you continue the conversation, send that assistant message back with `reasoning_details` unchanged, so the model can pick up its earlier reasoning.
 
 ### Usage and cost
 
@@ -1516,7 +1516,7 @@ deAPI also runs models with no OpenAI counterpart at all — image and video ups
 ### Changed — chat completions documentation (November 2026)
 
 - **`reasoning_effort: "max"`** is documented. The full set is `none`, `minimal`, `low`, `medium`, `high`, `xhigh` and `max`; `glm-5.3` accepts only `low`, `high` and `max`, and `gpt-6-luna` all but `minimal`. See [Reasoning](#reasoning).
-- **`reasoning_details`** on `seed-2.x` models is documented, with how to send it back in multi-turn conversations.
+- **`reasoning_details`** on `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo` is documented, with how to send it back in multi-turn conversations.
 
 ### Added — chat completions with LLMs (November 2026)
 
