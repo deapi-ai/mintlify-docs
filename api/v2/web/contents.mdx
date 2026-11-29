@@ -35,9 +35,15 @@ Results come back in the same order as `urls`, each with its own `status`:
 | `timeout` | The site did not answer in time. |
 | `blocked` | The site cannot be fetched. |
 | `unsupported_url` | The URL is not a fetchable page. |
-| `unknown` | No content was returned and no reason was given for this page. |
+| `unknown` | No content was returned and the cause fits none of the above. May come with a `reason`. |
 
 Pages that are not `ok` carry only `url` and `status` and **are not charged** — `cost` covers only the pages that were read. One failed URL does not fail the whole request.
+
+An `unknown` page may also carry **`reason`**, a short machine-readable hint — for example `"fetch_failed"` when the page could not be fetched (the host does not resolve, the connection failed or the site returned an error). It is optional and informational: branch on `status`, and treat a `reason` you do not know as plain `unknown`.
+
+```json
+{ "url": "https://unreachable.example/page", "status": "unknown", "reason": "fetch_failed" }
+```
 
 ### Example
 
@@ -84,6 +90,21 @@ A call that fails is not charged.
 | `422` | Invalid or duplicate URL, no content type requested, insufficient balance (`code: insufficient_balance`) or a request rejected by the content policy (`code: content_rejected`). |
 | `429` | Rate limit reached, or too many web calls of your account in progress at once (`code: concurrency_limited`) — wait for one to finish. Honour `Retry-After`. |
 | `503` | The request could not be completed. `code` says why: `capacity` (retry after `Retry-After`), `timeout`, `unavailable` or `upstream_error`. |
+
+A validation error lists the rejected fields in `errors` — an object that maps each field to its messages, not an array. The status code is not repeated in the body.
+
+```json 422
+{
+  "message": "Request at least one of text, excerpts or summary.",
+  "errors": {
+    "text": ["Request at least one of text, excerpts or summary."]
+  }
+}
+```
+
+<Warning>
+  A top-level field the API does not know is **ignored without an error** — a misspelt `freshness_hour` is accepted and has no effect. Check the spelling of optional fields.
+</Warning>
 
 ### Pricing
 

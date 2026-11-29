@@ -2654,6 +2654,33 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/response_error_default"
+                                },
+                                "examples": {
+                                    "invalid_parameters": {
+                                        "summary": "Invalid parameters",
+                                        "value": {
+                                            "message": "The query field is required. (and 1 more error)",
+                                            "errors": {
+                                                "query": [
+                                                    "The query field is required."
+                                                ],
+                                                "limit": [
+                                                    "The limit field must not be greater than 25."
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "unknown_include_key": {
+                                        "summary": "Unknown key in include",
+                                        "value": {
+                                            "message": "The include field must be an array.",
+                                            "errors": {
+                                                "include": [
+                                                    "The include field must be an array."
+                                                ]
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2806,7 +2833,8 @@
                                                 },
                                                 {
                                                     "url": "https://unreachable.example/page",
-                                                    "status": "unknown"
+                                                    "status": "unknown",
+                                                    "reason": "fetch_failed"
                                                 }
                                             ]
                                         }
@@ -2833,6 +2861,33 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/response_error_default"
+                                },
+                                "examples": {
+                                    "no_content_type": {
+                                        "summary": "No content type requested",
+                                        "value": {
+                                            "message": "Request at least one of text, excerpts or summary.",
+                                            "errors": {
+                                                "text": [
+                                                    "Request at least one of text, excerpts or summary."
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "duplicate_url": {
+                                        "summary": "Duplicate URL",
+                                        "value": {
+                                            "message": "The urls.0 field has a duplicate value. (and 1 more error)",
+                                            "errors": {
+                                                "urls.0": [
+                                                    "The urls.0 field has a duplicate value."
+                                                ],
+                                                "urls.1": [
+                                                    "The urls.1 field has a duplicate value."
+                                                ]
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -5091,26 +5146,24 @@
                 "type": "object"
             },
             "response_error_default": {
+                "description": "An error response. `message` is always present; `errors` only on a validation error (422); `code` only where a response publishes one. There is no status code in the body — read it from the HTTP response.",
                 "properties": {
-                    "data": {
-                        "description": "Information from success endpoint",
-                        "type": "object"
-                    },
                     "message": {
-                        "description": "Error general message",
+                        "description": "Error general message. On a validation error it is the first message, followed by `(and N more errors)` when there are more.",
                         "type": "string"
                     },
                     "errors": {
-                        "description": "Information about errors",
-                        "type": "array",
-                        "items": {}
-                    },
-                    "statusCode": {
-                        "description": "Status code",
-                        "type": "integer"
+                        "description": "Validation errors (422 only): a map of field name → list of messages. An object, not an array. Nested fields use dot notation (`urls.0`).",
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
                     },
                     "code": {
-                        "description": "A stable, machine-readable reason, on the responses that publish one. Refused credentials (401): `missing_key` — no Bearer credentials arrived at all; `invalid_key` — a key was presented but is unknown, carries the wrong secret, or is malformed; `key_expired` — past its expiry date; `key_revoked` — deactivated. Refused requests: `insufficient_permissions` (403), `ip_not_allowed` (403), `active_key_limit_reached` (422), `insufficient_balance` (422), `key_limit_exceeded` (402), `rate_limited` (429). Absent wherever a response publishes no code, so treat an unknown value as the status code alone — the list grows.",
+                        "description": "A stable, machine-readable reason, on the responses that publish one. Refused credentials (401): `missing_key` — no Bearer credentials arrived at all; `invalid_key` — a key was presented but is unknown, carries the wrong secret, or is malformed; `key_expired` — past its expiry date; `key_revoked` — deactivated. Refused requests: `insufficient_permissions` (403), `ip_not_allowed` (403), `active_key_limit_reached` (422), `insufficient_balance` (422), `key_limit_exceeded` (402), `rate_limited` (429). Web endpoints: `content_rejected` (422), `concurrency_limited` (429). Absent wherever a response publishes no code, so treat an unknown value as the status code alone — the list grows.",
                         "type": "string",
                         "enum": [
                             "missing_key",
@@ -5122,7 +5175,9 @@
                             "active_key_limit_reached",
                             "insufficient_balance",
                             "key_limit_exceeded",
-                            "rate_limited"
+                            "rate_limited",
+                            "content_rejected",
+                            "concurrency_limited"
                         ]
                     }
                 },
@@ -9976,7 +10031,7 @@
                 ]
             },
             "WebContentOptions": {
-                "description": "Page content to return with each search result. `text` and `excerpts` are included in the search price; `summary` is billed per result.",
+                "description": "Page content to return with each search result. `text` and `excerpts` are included in the search price; `summary` is billed per result. An object with only the keys below: any other key is refused with 422, and the message then reads `The include field must be an array.`",
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
@@ -10011,7 +10066,7 @@
                         "format": "uri"
                     },
                     "status": {
-                        "description": "Whether the page could be read. `ok` = content returned. `not_found` = the page does not exist. `target_error` = the site answered with an error. `timeout` = the site did not answer in time. `blocked` = the site cannot be fetched. `unsupported_url` = not a fetchable page. `unknown` = no content and no reason given for this page. On `/web/contents` a page that is not `ok` is not billed.",
+                        "description": "Whether the page could be read. `ok` = content returned. `not_found` = the page does not exist. `target_error` = the site answered with an error. `timeout` = the site did not answer in time. `blocked` = the site cannot be fetched. `unsupported_url` = not a fetchable page. `unknown` = no content was returned and the cause fits none of the above; `reason` may say more. On `/web/contents` a page that is not `ok` is not billed.",
                         "type": "string",
                         "enum": [
                             "ok",
@@ -10022,6 +10077,11 @@
                             "unsupported_url",
                             "unknown"
                         ]
+                    },
+                    "reason": {
+                        "description": "A short machine-readable hint about why the page was not read, sent with some `unknown` results — for example `fetch_failed` (the page could not be fetched: the host does not resolve, the connection failed or the site returned an error). Optional and informational: branch on `status`, and treat a value you do not know as plain `unknown`.",
+                        "type": "string",
+                        "example": "fetch_failed"
                     },
                     "title": {
                         "type": "string"
@@ -10125,7 +10185,7 @@
                 }
             },
             "WebContentsRequestBody": {
-                "description": "Fetch the content of known pages. `urls` is required, and at least one of `text`, `excerpts` or `summary` must be requested — each is billed separately, so asking for none would be a paid call for nothing (422). The same body is accepted by `POST /api/v2/web/contents/price`.",
+                "description": "Fetch the content of known pages. `urls` is required, and at least one of `text`, `excerpts` or `summary` must be requested — each is billed separately, so asking for none would be a paid call for nothing (422). A top-level field the API does not know is ignored without an error, so check the spelling of optional fields. The same body is accepted by `POST /api/v2/web/contents/price`.",
                 "required": [
                     "urls"
                 ],
@@ -10161,7 +10221,7 @@
                 "type": "object"
             },
             "WebSearchRequestBody": {
-                "description": "A web search. Only `query` is required. The same body is accepted by `POST /api/v2/web/search/price`, which quotes it without running it.",
+                "description": "A web search. Only `query` is required. A top-level field the API does not know is ignored without an error — a misspelt filter such as `only_domain` is accepted and the search runs unfiltered — so check the spelling of optional fields. The same body is accepted by `POST /api/v2/web/search/price`, which quotes it without running it.",
                 "required": [
                     "query"
                 ],
