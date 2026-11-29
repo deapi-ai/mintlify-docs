@@ -279,8 +279,8 @@ Three parameters change. Everything else — request format, response schema, er
 
 | If you were calling | Use instead |
 | --- | --- |
-| `gpt-4o-mini`, `gpt-4.1-mini` (chat, low cost) | `qwen3.8-flash`, `glm-5.3-flash`, `gpt-6-luna`, `seed-2.0-mini`, `hy3`: the lower-priced models. Prices are in `pricing` on `GET /v1/models` |
-| `gpt-4o`, `gpt-4.1`, `o3` (chat, larger models) | `kimi-k3`, `qwen3.8-max`, `glm-5.3`, `seed-2.0-pro`. See [Available LLMs](#available-llms) for their limits and `GET /v1/models` for prices |
+| `gpt-4o-mini`, `gpt-4.1-mini` (chat, low cost) | `qwen3.8-flash`, `glm-5.3-flash`, `gpt-6-luna`, `seed-2.0-mini`, `hy3`: all at or under $0.56 per 1M output tokens |
+| `gpt-4o`, `gpt-4.1`, `o3` (chat, larger models) | `kimi-k3`, `qwen3.8-max`, `glm-5.3`, `seed-2.0-pro`. See [Chat completions](#chat-completions-llms) for prices |
 | `dall-e-3`, `gpt-image-1` (generations) | `Flux1schnell`, `Flux_2_Klein_4B_BF16`, `ZImageTurbo_INT8`, `ZAnimeDistill_8Step_INT8` |
 | `gpt-image-1` (edits) | `QwenImageEdit_Plus_NF4`, `Flux_2_Klein_4B_BF16` |
 | `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts` | `Kokoro`, `Chatterbox`, `Qwen3_TTS_12Hz_1_7B_CustomVoice` |
@@ -377,30 +377,29 @@ Three parameters change. Everything else — request format, response schema, er
 
 ### Available LLMs
 
-Context size, output limit, input types and supported features of each model, as listed in `GET /v1/models`:
+Prices are in USD per **1M tokens**, read from `pricing` in `GET /v1/models` on 20 November 2026. The catalog is the source of truth, so read prices from there in code and don't copy them from this table.
 
-| Model | Context (tokens) | Max output (tokens) | Input | `json_schema` | `stop` | `reasoning_effort` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `deepseek-v4.1-flash` | 1,000,000 | 393,216 | text + image | ✓ | ✓ | all values |
-| `deepseek-v4.1-flash:economy` | 1,048,576 | 393,216 | text + image | ✓ | ✓ | all values |
-| `glm-5.3` | 1,000,000 | 131,072 | text | — | — | `low`, `high`, `max` only |
-| `glm-5.3-flash` | 1,048,576 | 131,072 | text + image | ✓ | ✓ | all values |
-| `gpt-6-luna` | 1,050,000 | 128,000 | text + image | ✓ | — | all values |
-| `hy3` | 262,144 | 131,072 | text | ✓ | ✓ | all values |
-| `kimi-k3` | 1,000,000 | 131,072 | text + image | ✓ | ✓ | all values |
-| `qwen3.8-flash` | 1,000,000 | 131,072 | text + image | ✓ | ✓ | all values |
-| `qwen3.8-max` | 1,000,000 | 131,072 | text + image | ✓ | ✓ | all values |
-| `seed-2.0-lite` | 262,144 | 131,072 | text + image | ✓ | ✓ | all values |
-| `seed-2.0-mini` | 262,144 | 131,072 | text + image | ✓ | ✓ | all values |
-| `seed-2.0-pro` | 262,144 | 131,072 | text + image | ✓ | ✓ | all values |
-| `seed-2.1-turbo` | 262,144 | 262,144 | text + image | ✓ | ✓ | all values |
+| Model | Context (tokens) | Max output (tokens) | Input | Input price | Output price | Cached input | `json_schema` | `stop` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `deepseek-v4.1-flash` | 1,000,000 | 393,216 | text + image | $0.315 | $1.26 | $0.0063 | ✓ | ✓ |
+| `deepseek-v4.1-flash:economy` | 1,048,576 | 393,216 | text + image | $0.252 | $1.008 | $0.00525 | ✓ | ✓ |
+| `glm-5.3` | 1,000,000 | 131,072 | text | $1.47 | $4.62 | $0.294 | — | — |
+| `glm-5.3-flash` | 1,048,576 | 131,072 | text + image | $0.1575 | $0.525 | $0.0315 | ✓ | ✓ |
+| `gpt-6-luna` | 1,050,000 | 128,000 | text + image | $0.105 | $0.525 | $0.0105 | ✓ | — |
+| `hy3` | 262,144 | 131,072 | text | $0.1386 | $0.5544 | $0.03465 | ✓ | ✓ |
+| `kimi-k3` | 1,000,000 | 131,072 | text + image | $3.15 | $15.75 | $0.315 | ✓ | ✓ |
+| `qwen3.8-flash` | 1,000,000 | 131,072 | text + image | $0.1575 | $0.4935 | $0.0168 | ✓ | ✓ |
+| `qwen3.8-max` | 1,000,000 | 131,072 | text + image | $2.1 | $6.3 | $0.2625 | ✓ | ✓ |
+| `seed-2.0-lite` | 262,144 | 131,072 | text + image | $0.2625 | $2.1 | $0.0525 | ✓ | ✓ |
+| `seed-2.0-mini` | 262,144 | 131,072 | text + image | $0.105 | $0.42 | $0.021 | ✓ | ✓ |
+| `seed-2.0-pro` | 262,144 | 131,072 | text + image | $0.525 | $3.15 | $0.105 | ✓ | ✓ |
+| `seed-2.1-turbo` | 262,144 | 262,144 | text + image | $0.525 | $2.625 | $0.105 | ✓ | ✓ |
 
-**Prices** are in `pricing` on each LLM entry of [`GET /v1/models`](#models): USD per token for input (`prompt`), output (`completion`) and cached input (`input_cache_read`), plus `input_cache_write` on models that bill cache writes, such as `gpt-6-luna`. Read them from the catalog in code rather than copying them from anywhere else. Every response also reports its exact charge in `usage.cost` (see [Usage and cost](#usage-and-cost)).
-
-- **Context** is the maximum context window (`context_length`). **Max output** is the largest `max_tokens` / `max_completion_tokens` the model accepts (`top_provider.max_completion_tokens`), and it includes reasoning tokens. `kimi-k3`, for example, takes up to 1,000,000 tokens of context and up to 131,072 output tokens per request.
-- `deepseek-v4.1-flash:economy` is the same model as `deepseek-v4.1-flash` on a cheaper, slower route. It is a separate model ID, so pass the whole string, `:economy` included.
+- `gpt-6-luna` also bills cache writes, at $0.13125 per 1M tokens (`pricing.input_cache_write`).
+- `deepseek-v4.1-flash:economy` is the same model as `deepseek-v4.1-flash` at a 20% lower price. It is a separate model ID, so pass the whole string, `:economy` included.
 - `json_schema` means the model lists `structured_outputs`, and `stop` means it lists `stop`, in `supported_parameters`. `glm-5.3` takes neither: it accepts `response_format: {"type": "json_object"}` but answers `400` to `json_schema` and to `stop`. `gpt-6-luna` answers `400` to `stop`.
-- `reasoning_effort`: "all values" means `none`, `minimal`, `low`, `medium`, `high`, `xhigh` and `max`. `glm-5.3` cannot turn reasoning off; see [Reasoning](#reasoning).
+- **Context** is the maximum context window (`context_length`). **Max output** is the largest `max_tokens` / `max_completion_tokens` the model accepts (`top_provider.max_completion_tokens`), and it includes reasoning tokens. `kimi-k3`, for example, takes up to 1,000,000 tokens of context and up to 131,072 output tokens per request.
+- `reasoning_effort`: most models accept all values (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`). `glm-5.3` accepts only `low`, `high` and `max`, and `gpt-6-luna` accepts every value except `minimal`. An unsupported value returns `400` listing the supported ones. See [Reasoning](#reasoning).
 - All 13 models support `tools`, `tool_choice` and `response_format`.
 - LLMs are served only through this gateway. They are not in the native catalog at `GET /api/v2/models`, and the native API has no chat endpoint.
 
@@ -416,7 +415,7 @@ Context size, output limit, input types and supported features of each model, as
 | `stop` | Only on models that list it, see the table above |
 | `tools`, `tool_choice`, `parallel_tool_calls` | Function calling, see [Tool calling](#tool-calling) |
 | `response_format` | `json_object` on every model. `json_schema` on models that list `structured_outputs` |
-| `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Any other value → `400 invalid_value`. `glm-5.3` accepts only `low`, `high` and `max`. See [Reasoning](#reasoning) |
+| `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Any other value → `400 invalid_value`. `glm-5.3` accepts only `low`, `high` and `max`; `gpt-6-luna` accepts all but `minimal`. See [Reasoning](#reasoning) |
 | `stream`, `stream_options.include_usage` | Server-sent events, see [Streaming](#streaming) |
 | `n` | Only `1`. Anything else → `400 unsupported_parameter` (`Only n=1 is supported.`) |
 | `logprobs`, `top_logprobs` | Rejected with `400 unsupported_parameter` (`'logprobs' is not supported.`) |
@@ -550,10 +549,10 @@ Most of these models think before they answer. The thinking comes back in `messa
 | `low`, `medium`, `high`, `xhigh` | Increasing amounts of reasoning. `low` is a good default for short, simple tasks |
 | `max` | The most reasoning the model offers |
 
-Any other value answers `400 invalid_value`. On `qwen3.8-flash`, the same question used 0 reasoning tokens at `none` and 80 at `high`.
+Most models accept all of these values. Any other value answers `400 invalid_value`. On `qwen3.8-flash`, the same question used 0 reasoning tokens at `none` and 80 at `high`.
 
 <Note>
-  **`glm-5.3` accepts only `low`, `high` and `max`.** It cannot turn reasoning off: `none`, `minimal`, `medium` and `xhigh` answer `400`, and the error message lists the supported values. Leave room in `max_tokens` for its reasoning.
+  **Exceptions.** `glm-5.3` accepts only `low`, `high` and `max`: it cannot turn reasoning off, so leave room in `max_tokens` for its reasoning. `gpt-6-luna` accepts every value except `minimal`; use `none` to turn its reasoning off. An unsupported value answers `400`, and the error message lists the values the model supports.
 </Note>
 
 **Multi-turn conversations on `seed-2.x` models.** `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro` and `seed-2.1-turbo` also return `reasoning_details` on the assistant message. When you continue the conversation, send that assistant message back with `reasoning_details` unchanged, so the model can pick up its earlier reasoning.
@@ -572,7 +571,7 @@ Every response reports what it cost, so you don't have to work it out from token
 | --- | --- | --- |
 | `missing_required_parameter` | 400 | `model` or `messages` missing |
 | `unsupported_parameter` | 400 | A field the model does not list in `supported_parameters`, `n` other than 1, `logprobs`, or `json_schema` on a model without structured outputs |
-| `invalid_value` | 400 | A value out of range, e.g. `temperature: 5` or `reasoning_effort: "bogus"`. `glm-5.3` also answers `400` to a `reasoning_effort` other than `low`, `high` or `max` |
+| `invalid_value` | 400 | A value out of range, e.g. `temperature: 5` or `reasoning_effort: "bogus"`. A `reasoning_effort` value the model does not support (for example `none` on `glm-5.3`, `minimal` on `gpt-6-luna`) also answers `400`, listing the supported values |
 | `unsupported_content` | 400 | `image_url` sent to a text-only model |
 | `invalid_image_url` | 400 | The model provider could not download the image |
 | `model_not_found` | 404 | Unknown model, an OpenAI ID such as `gpt-4o`, or a non-chat model such as `Flux1schnell` |
@@ -1516,9 +1515,8 @@ deAPI also runs models with no OpenAI counterpart at all — image and video ups
 
 ### Changed — chat completions documentation (November 2026)
 
-- **`reasoning_effort: "max"`** is documented. The full set is `none`, `minimal`, `low`, `medium`, `high`, `xhigh` and `max`; `glm-5.3` accepts only `low`, `high` and `max`. See [Reasoning](#reasoning).
+- **`reasoning_effort: "max"`** is documented. The full set is `none`, `minimal`, `low`, `medium`, `high`, `xhigh` and `max`; `glm-5.3` accepts only `low`, `high` and `max`, and `gpt-6-luna` all but `minimal`. See [Reasoning](#reasoning).
 - **`reasoning_details`** on `seed-2.x` models is documented, with how to send it back in multi-turn conversations.
-- **Per-model prices are no longer copied into these docs.** Read them from `pricing` in `GET /v1/models`, and the exact charge of each request from `usage.cost`.
 
 ### Added — chat completions with LLMs (November 2026)
 
