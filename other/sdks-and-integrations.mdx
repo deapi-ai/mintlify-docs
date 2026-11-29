@@ -1,7 +1,19 @@
 ---
 title: "SDKs & Integrations"
-description: "Use deAPI from your code with the official Python SDK (deapi-sdk on PyPI), the OpenAI SDK as a drop-in client, or the MCP server for AI assistants."
+description: "Use deAPI from your code with the official Python SDK (deapi-sdk on PyPI), the OpenAI SDK as a drop-in client, the MCP server for AI assistants, and integrations for the Vercel AI SDK, Mastra, Node-RED, Hermes Agent, Pi and agent skills."
 ---
+
+<Note>
+  **Coming in the next release:**
+
+  - **Python SDK:** `transcribe_sync()`, `client.chat`, `client.web` and `ModelRetiredError`.
+  - **Vercel AI SDK provider:** fast transcription with `FluidSpeechPro`, and `reasoning_details` kept across turns.
+  - **Mastra:** `listen()` in sync mode and the voice agent example.
+  - **Node-RED:** fast transcription, chat and web operations.
+  - **Hermes Agent:** fast transcription of voice messages.
+  - **Pi:** deAPI chat models built in, and fast transcription and web search in the skill.
+  - **Agent skills:** chat on the OpenAI-compatible API, `transcribe --sync` and web search.
+</Note>
 
 ## Python SDK
 
@@ -75,6 +87,10 @@ asyncio.run(main())
 - **Type-safe** — full type hints, Pydantic v2 models, `py.typed` marker
 - **Webhook verification** — HMAC-SHA256 signature validation
 - **Price calculation** — every method has a `_price` counterpart to check cost before submitting
+- **Fast transcription** — `client.transcription.transcribe_sync()` for short audio clips, with the text in the response. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+- **Chat** — `client.chat.completions.create()` with deAPI's [chat models](/openai-compatibility#chat-completions-llms), streaming, `usage.cost` and `reasoning_content` / `reasoning_details`. Chat requests are never retried automatically
+- **Web** — `client.web.search()` and `client.web.contents()`. Web search is in limited availability; accounts without access get a 404.
+- **Retired models** — `ModelRetiredError` (HTTP 410) with `retired_at` and `replacement`
 
 <Tip>
   For full documentation, configuration options, usage examples, and API reference, visit the [GitHub repository](https://github.com/deapi-ai/deapi-python-sdk). Changes are listed in the [changelog](https://github.com/deapi-ai/deapi-python-sdk/blob/main/CHANGELOG.md).
@@ -110,6 +126,46 @@ For AI assistants and coding tools (Claude, ChatGPT, Cursor, VS Code, Claude Cod
 <Card icon="robot" href="/execution-modes-and-integrations/mcp-server" title="MCP Server — setup for each client">
   Connect your assistant, the list of tools, and self-hosting
 </Card>
+
+---
+
+## Framework and app integrations
+
+### Vercel AI SDK
+
+[`@deapi/ai-sdk-provider`](https://www.npmjs.com/package/@deapi/ai-sdk-provider) is a provider for the [Vercel AI SDK](https://ai-sdk.dev): deAPI's [chat models](/openai-compatibility#chat-completions-llms) with streaming, tools, structured output and reasoning, the cost of each call in `providerMetadata`, and image, video, speech, transcription and embedding models. `reasoning_details` returned by `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo` is kept and sent back in the next turn, and chat calls that may already have been billed are not retried. `deapi.transcription('FluidSpeechPro')` gives fast transcription for short audio clips. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+
+```bash
+npm install @deapi/ai-sdk-provider ai
+```
+
+### Mastra
+
+[`@deapi/mastra-voice`](https://www.npmjs.com/package/@deapi/mastra-voice) is a voice provider for [Mastra](https://mastra.ai): text-to-speech (Kokoro, Chatterbox, Qwen3 TTS) and speech-to-text (`WhisperLargeV3Ct2`). `listen()` with `mode: 'sync'` (or `listeningMode: 'sync'`) uses fast transcription for short clips, and `transcribeSync()` also returns the language, duration and price. The repository has a voice agent example: listen with fast transcription, answer with a deAPI chat model through `@deapi/ai-sdk-provider`, and speak the answer.
+
+### Node-RED
+
+[`@deapi/node-red-deapi`](https://www.npmjs.com/package/@deapi/node-red-deapi) adds a **deAPI** node to [Node-RED](https://nodered.org) for images, video, speech, transcription, music and embeddings. It also has **Audio: fast transcription (short clips)**, **Text: chat with an LLM** (on the OpenAI-compatible API) and **Web: search** / **Web: read pages**, each with an example flow. Fast transcription and web search are in limited availability: accounts without access get a 404 (fast transcription also a 422 on `model`).
+
+### Hermes Agent
+
+The [deAPI plugin for Hermes Agent](https://github.com/deapi-ai/hermes-plugin-deapi) provides image, video, text-to-speech and speech-to-text backends, and its `deapi-provider` plugin adds deAPI's chat models as a model provider. With `stt.deapi.sync: true`, voice messages go to fast transcription first and fall back to the regular transcription when deAPI turns a recording down or the account has no access.
+
+### Pi
+
+[`@deapi/pi`](https://www.npmjs.com/package/@deapi/pi) connects [Pi](https://pi.dev) to the [deAPI MCP server](/execution-modes-and-integrations/mcp-server) and adds a skill that picks the right tool for each task. It also registers deAPI's chat models as the `deapi` model provider, with Pi's thinking levels mapped to `reasoning_effort`, and the skill covers fast transcription and web search.
+
+```bash
+pi install npm:@deapi/pi
+```
+
+### Agent skills
+
+[deapi-ai/skills](https://github.com/deapi-ai/skills) are agent skills for Claude Code, Codex, Cursor, Hermes Agent, OpenClaw and other agents that support the [agentskills.io](https://agentskills.io) standard: `deapi` gets media jobs done, and `deapi-api` helps build deAPI into an application, including chat on the OpenAI-compatible API. The `deapi` script has `transcribe --sync` for short clips and `web search` / `web contents`. Every paid job is quoted first.
+
+```bash
+npx skills add deapi-ai/skills
+```
 
 ---
 

@@ -82,7 +82,11 @@ After installation, configure your deAPI credentials:
 
 ### Available Operations
 
-The deAPI node provides two node types:
+<Note>
+  **Coming in the next release of `n8n-nodes-deapi`:** the node moves to [API v2](/api/v2/overview), and adds **Image › Edit** and **Extract Text (OCR)**, **Audio › Generate Music**, **Video › Describe**, **Text › Create Embeddings**, the **Fast** transcription mode, the **Web** resource and the **deAPI Chat Model** sub-node. Video › Replace is removed, because its model was retired.
+</Note>
+
+The deAPI node provides three node types:
 
 #### Deapi Node (Regular Operations)
 
@@ -93,6 +97,8 @@ Use this node to perform AI operations within your workflow.
 | Operation | Description | Models |
 | --- | --- | --- |
 | **Generate** | Generate images from text prompts | FLUX.1 Schnell, FLUX.2 Klein 4B BF16, Z-Image Turbo INT8 |
+| **Edit** | Edit an image with a prompt | FLUX.2 Klein 4B BF16, Qwen-Image-Edit Plus |
+| **Extract Text (OCR)** | Read the text in an image | LightOnOCR-3 4B |
 | **Remove Background** | Remove background from images | Ben2 |
 | **Upscale** | Increase image resolution by 4x | RealESRGAN x4 |
 
@@ -106,6 +112,7 @@ Image input operations (**Remove Background**, **Upscale**) accept JPG, JPEG, PN
 | **Transcribe** | Transcribe video to text (YouTube, Twitch, X, Kick, TikTok URLs or file upload) | Whisper Large V3 Ct2 |
 | **Upscale** | Increase video resolution (2× or 4×) | RealESRGAN Video x2, RealESRGAN Video x4, FlashVSR Tiny |
 | **Remove Background** | Remove background from videos (v2 only) | (see Model Selection) |
+| **Describe** | Timestamped events and scenes of a video from a URL or a file | Marlin 2B |
 
 Video file transcription accepts MP4, MPEG, MOV, AVI, WMV, and OGG files up to 50 MB.
 
@@ -115,9 +122,27 @@ Transcription runs on **Whisper Large V3 Ct2**, which also handles TikTok URLs.
 
 | Operation | Description | Models |
 | --- | --- | --- |
-| **Transcribe** | Transcribe audio file to text | Whisper Large V3 Ct2 |
+| **Transcribe** | Transcribe audio file to text. **Mode: Fast (Short Audio Clips)** returns the text in the same step, with no webhook | Whisper Large V3 Ct2; Fast mode: FluidSpeechPro |
+| **Generate Music** | Generate a music track (MP3) from a description and lyrics | ACE-Step 1.5 XL Turbo |
 
 Audio transcription accepts AAC, MP3, OGG, WebM files up to 20 MB.
+
+The **Fast** mode is fast transcription for short audio clips such as voice notes. When the API turns a clip down (for example because it is too long), the node shows the API's message and suggests the default Asynchronous mode. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+
+##### **Text Operations**
+
+| Operation | Description | Models |
+| --- | --- | --- |
+| **Create Embeddings** | Embed one text or an array of texts | BGE M3 |
+
+##### **Web Operations**
+
+| Operation | Description |
+| --- | --- |
+| **Search** | [Search the live web](/api/v2/web/search); one item per result |
+| **Get Contents** | [Read pages](/api/v2/web/contents) by URL: text, excerpts or a summary. Pages that could not be read keep their `status` |
+
+Both run synchronously, with no webhook. Web search is in limited availability; accounts without access get a 404.
 
 ##### **Prompt Operations**
 
@@ -125,6 +150,10 @@ Audio transcription accepts AAC, MP3, OGG, WebM files up to 20 MB.
 | --- | --- |
 | **Image Prompt Booster** | Optimize prompts for text-to-image generation |
 | **Video Prompt Booster** | Optimize prompts for text/image-to-video generation |
+
+#### deAPI Chat Model (AI sub-node)
+
+A chat model for n8n's **AI Agent** and **Basic LLM Chain** nodes, using deAPI's [chat models](/openai-compatibility#chat-completions-llms) through the OpenAI-compatible API with the same credential. The model list is loaded from `GET /v1/models`. Options: maximum tokens, reasoning effort (`none` to `max`), temperature, top P and timeout. Chat requests are never retried automatically, because each attempt is billed. Requires **n8n 2.16 or newer**.
 
 #### DeapiTrigger Node (Webhook Trigger)
 
