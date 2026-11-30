@@ -18,7 +18,8 @@ The **Model Context Protocol (MCP)** is an open standard that enables AI models 
 With deAPI's MCP server, Claude, ChatGPT, Cursor, and other MCP-compatible clients can:
 
 - Generate images, videos, and audio directly within conversations
-- Transcribe YouTube / X / Twitch / Kick / TikTok videos or audio files
+- Transcribe YouTube / X / Twitch / Kick / TikTok videos or audio files, and short voice clips in one quick call
+- Search the live web and read web pages
 - Remove image backgrounds and upscale images and videos
 - Check pricing before running expensive operations
 - Check your balance, usage and API keys
@@ -58,7 +59,7 @@ The key is checked with deAPI when the client connects. A key deAPI does not acc
 
 ### Available Tools
 
-The deAPI MCP server exposes the following tools:
+The deAPI MCP server (version 0.9.0) exposes the following 54 tools:
 
 #### Image Generation & Manipulation
 
@@ -106,6 +107,25 @@ The deAPI MCP server exposes the following tools:
 | `text_to_music_price`           | Calculate price for music generation                  |
 | `audio_transcription_price`     | Calculate price for audio file transcription          |
 | `audio_url_transcription_price` | Calculate price for audio URL transcription           |
+| `audio_transcription_sync`      | Fast transcription for short audio clips such as voice notes and commands: the text, detected language and price come back in the same call, with no job to wait for. Longer audio goes to `audio_transcription` |
+| `audio_transcription_sync_price` | Calculate price for a fast transcription             |
+
+<Note>
+  Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+</Note>
+
+#### Web
+
+| Tool                 | Description                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| `web_search`         | [Search the live web](/api/v2/web/search): ranked results, optionally with each page's text, relevant excerpts or a summary |
+| `web_search_price`   | Quote a web search (free)                                                                         |
+| `web_contents`       | [Read pages](/api/v2/web/contents) whose URLs you already have: text, excerpts or a summary. Pages that cannot be read are listed with their `status` and are not charged |
+| `web_contents_price` | Quote reading those pages (free)                                                                  |
+
+<Note>
+  Web search is in limited availability; accounts without access get a 404.
+</Note>
 
 #### Embeddings
 
@@ -610,6 +630,7 @@ The MCP server provides access to all deAPI models. The tools take the same mode
 | `text_to_audio` | `Kokoro`, `Chatterbox`, `Qwen3_TTS_12Hz_1_7B_CustomVoice`, `Qwen3_TTS_12Hz_1_7B_Base` (voice cloning), `Qwen3_TTS_12Hz_1_7B_VoiceDesign` |
 | `text_to_music` | `AceStep_1_5_XL_Turbo_INT8` (recommended), `AceStep_1_5_XL_Base_INT8`, `MiniMaxMusic3_11B_INT8` |
 | Transcription tools | `WhisperLargeV3Ct2` |
+| `audio_transcription_sync` | `FluidSpeechPro` (not listed by `get_available_models`) |
 | `text_to_embedding` | `Bge_M3_FP16` |
 
 <Note>

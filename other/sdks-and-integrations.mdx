@@ -1,7 +1,16 @@
 ---
 title: "SDKs & Integrations"
-description: "Use deAPI from your code with the official Python SDK (deapi-sdk on PyPI), the OpenAI SDK as a drop-in client, or the MCP server for AI assistants."
+description: "Use deAPI from your code with the official Python SDK (deapi-sdk on PyPI) and TypeScript / JavaScript SDK (@deapi/sdk on npm), the OpenAI SDK as a drop-in client, the MCP server for AI assistants, and integrations for the Vercel AI SDK, Mastra, Node-RED, Hermes Agent, Pi and agent skills."
 ---
+
+<Note>
+  **Coming in the next release:**
+
+  - **Vercel AI SDK provider:** `reasoning_details` kept across turns.
+  - **Mastra:** `listen()` with fast transcription for short clips, and a voice agent example.
+  - **Node-RED:** fast transcription, chat and web operations.
+  - **Hermes Agent:** fast transcription of voice messages.
+</Note>
 
 ## Python SDK
 
@@ -75,9 +84,94 @@ asyncio.run(main())
 - **Type-safe** — full type hints, Pydantic v2 models, `py.typed` marker
 - **Webhook verification** — HMAC-SHA256 signature validation
 - **Price calculation** — every method has a `_price` counterpart to check cost before submitting
+- **Fast transcription** — `client.transcription.transcribe_sync()` for short audio clips, with the text, detected language and price in the response, and `transcribe_sync_price()` to quote it. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+- **Chat** — `client.chat.completions.create()` with deAPI's [chat models](/openai-compatibility#chat-completions-llms), streaming, `usage.cost` and `reasoning_content` / `reasoning_details`. Chat requests are never retried automatically, because each accepted request is billed
+- **Web** — `client.web.search()` and `client.web.contents()`, with `search_price()` and `contents_price()`. Web search is in limited availability; accounts without access get a 404.
+- **Retired models** — `ModelRetiredError` (HTTP 410) with `retired_at` and `replacement`
+- **Job price** — `JobResult.price_amount` is the charge of a finished job
+- **Real-time updates** — `client.realtime()` streams job status over WebSocket; with the production API only your Client ID is needed
 
 <Tip>
   For full documentation, configuration options, usage examples, and API reference, visit the [GitHub repository](https://github.com/deapi-ai/deapi-python-sdk). Changes are listed in the [changelog](https://github.com/deapi-ai/deapi-python-sdk/blob/main/CHANGELOG.md).
+</Tip>
+
+---
+
+## TypeScript / JavaScript SDK
+
+The official TypeScript / JavaScript SDK for deAPI. Every API v2 endpoint — images, video, audio, transcription, embeddings, OCR, prompt enhancement, account and API keys — plus chat and web search, through a typed, promise-based interface. It runs in Node.js, Deno, Bun, edge runtimes and (opt-in) browsers, and behaves the same way as the Python SDK.
+
+<CardGroup cols={2}>
+  <Card icon="npm" href="https://www.npmjs.com/package/@deapi/sdk" title="npm">
+    @deapi/sdk
+  </Card>
+  <Card icon="github" href="https://github.com/deapi-ai/deapi-typescript-sdk" title="GitHub Repository">
+    deapi-ai/deapi-typescript-sdk
+  </Card>
+</CardGroup>
+
+### Installation
+
+```bash
+npm install @deapi/sdk
+```
+
+**Requirements:** Node.js 20.16+, or Deno, Bun, an edge runtime (Cloudflare Workers, Vercel / Next.js edge) or a browser. The package has no runtime dependencies.
+
+<Note>
+  The package is `@deapi/sdk`. Other npm packages with "deapi" in their name are not this SDK.
+</Note>
+
+### Quick Start
+
+```ts
+import { DeapiClient } from '@deapi/sdk';
+
+// Reads the key from the DEAPI_API_KEY environment variable,
+// or pass it: new DeapiClient({ apiKey: 'sk-dp-...' })
+const client = new DeapiClient();
+
+// Generate an image. Width, height and steps come from the model's own defaults
+// unless you set them.
+const job = await client.images.generate({
+  prompt: 'a cat floating in a nebula, photorealistic',
+  model: 'Flux_2_Klein_4B_BF16',
+});
+
+// Wait for the result (polls with exponential backoff)
+const result = await job.wait();
+console.log(result.result_url);
+```
+
+Chat uses deAPI's [chat models](/openai-compatibility#chat-completions-llms) with the same key:
+
+```ts
+const completion = await client.chat.completions.create({
+  model: 'qwen3.8-flash',
+  messages: [{ role: 'user', content: 'Summarise this in one line: ...' }],
+  max_tokens: 200,
+});
+console.log(completion.choices[0]?.message.content);
+console.log(completion.usage?.cost); // USD charged
+```
+
+### Features
+
+- **Full API v2 coverage** — images, video, video description, audio (TTS, voice cloning, music), transcription, embeddings, OCR, prompt enhancement, models, account, usage and API keys
+- **Price calculation** — every method has a free `...Price` counterpart (e.g. `client.images.generatePrice()`) to check cost before submitting
+- **Chat** — `client.chat.completions.create()` on the OpenAI-compatible API, streaming, `usage.cost` and `reasoning_content` / `reasoning_details`. Chat requests are never retried automatically, because each accepted request is billed
+- **Fast transcription** — `client.transcription.transcribeSync()` for short audio clips, with the text, detected language and price in the response. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+- **Web** — `client.web.search()` and `client.web.contents()`. Web search is in limited availability; accounts without access get a 404.
+- **Job polling** — `await job.wait()` with exponential backoff
+- **Real-time updates** — live job status over WebSocket with `client.realtime()`
+- **Webhook verification** — HMAC-SHA256 signature check, with WebCrypto variants (`verifySignatureAsync()`, `constructEventAsync()`) for edge runtimes
+- **Typed errors** — every error carries the API's machine-readable `code`, e.g. `AuthenticationError`, `InsufficientBalanceError`, `RateLimitError`, `ModelRetiredError`
+- **Safe auto-retry** — reads retry on 429, 5xx and network errors; job-creating requests are never resent after a timeout or a 5xx, so a job is not charged twice
+- **Model defaults** — parameters you leave out are filled from the model's own card
+- **Browsers** — for apps where each user brings their own key, with `dangerouslyAllowBrowser: true`. Never ship your own key to a browser
+
+<Tip>
+  For full documentation, configuration options, runtimes and usage examples, visit the [GitHub repository](https://github.com/deapi-ai/deapi-typescript-sdk).
 </Tip>
 
 ---
@@ -113,8 +207,40 @@ For AI assistants and coding tools (Claude, ChatGPT, Cursor, VS Code, Claude Cod
 
 ---
 
-## Coming Soon
+## Framework and app integrations
 
-We're working on official SDKs for:
+### Vercel AI SDK
 
-- Node.js / TypeScript
+[`@deapi/ai-sdk-provider`](https://www.npmjs.com/package/@deapi/ai-sdk-provider) is a provider for the [Vercel AI SDK](https://ai-sdk.dev): deAPI's [chat models](/openai-compatibility#chat-completions-llms) with streaming, tools, structured output and reasoning, the cost of each call in `providerMetadata`, and image, video, speech, transcription and embedding models.
+
+```bash
+npm install @deapi/ai-sdk-provider ai
+```
+
+### Mastra
+
+[`@deapi/mastra-voice`](https://www.npmjs.com/package/@deapi/mastra-voice) is a voice provider for [Mastra](https://mastra.ai): text-to-speech (Kokoro, Chatterbox, Qwen3 TTS) and speech-to-text (`WhisperLargeV3Ct2`).
+
+### Node-RED
+
+[`@deapi/node-red-deapi`](https://www.npmjs.com/package/@deapi/node-red-deapi) adds a **deAPI** node to [Node-RED](https://nodered.org) for images (including edits and OCR), video, speech, transcription, music and embeddings, with example flows.
+
+### Hermes Agent
+
+The [deAPI plugin for Hermes Agent](https://github.com/deapi-ai/hermes-plugin-deapi) provides image, video, text-to-speech and speech-to-text backends, and its `deapi-provider` plugin adds deAPI's chat models as a model provider.
+
+### Pi
+
+[`@deapi/pi`](https://www.npmjs.com/package/@deapi/pi) connects [Pi](https://pi.dev) to the [deAPI MCP server](/execution-modes-and-integrations/mcp-server) and adds a skill that picks the right tool for each task. Since version 0.2.0 it also registers deAPI's chat models as the `deapi` model provider (pick one with `/model`), with Pi's thinking levels mapped to `reasoning_effort`, and the skill covers fast transcription and web search.
+
+```bash
+pi install npm:@deapi/pi
+```
+
+### Agent skills
+
+[deapi-ai/skills](https://github.com/deapi-ai/skills) are agent skills for Claude Code, Codex, Cursor, Hermes Agent, OpenClaw and other agents that support the [agentskills.io](https://agentskills.io) standard: `deapi` gets media jobs done, and `deapi-api` helps build deAPI into an application, including chat on the OpenAI-compatible API. Since version 2.1.0 the `deapi` script has `transcribe --sync` for short clips and `web search` / `web contents`. Every paid job is quoted first.
+
+```bash
+npx skills add deapi-ai/skills
+```
