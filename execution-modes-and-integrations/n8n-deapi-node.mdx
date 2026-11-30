@@ -27,7 +27,8 @@ Before you begin, ensure you have:
 
 - A **self-hosted n8n instance** accessible via **HTTPS** (required for webhook callbacks)
 - A **deAPI API key** from the [deAPI Dashboard](https://docs.deapi.ai/quickstart#2-obtain-your-api-key)
-- A **Webhook Secret** from [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks)
+- A **Webhook Secret** from [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks), for operations that wait for a webhook and for the DeapiTrigger node
+- **n8n 2.16 or newer** (needed by the deAPI Chat Model sub-node)
 
 <Warning>
   The deAPI node uses webhooks to receive job completion notifications. Your n8n instance must be accessible via HTTPS for generation operations to work.
@@ -70,7 +71,7 @@ After installation, configure your deAPI credentials:
 | Field | Description | Where to Get It |
 | --- | --- | --- |
 | **API Key** | Your deAPI API key for authentication | [deAPI Quickstart Guide](https://docs.deapi.ai/quickstart#2-obtain-your-api-key) |
-| **Webhook Secret** | Secret for verifying webhook signatures | [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks) |
+| **Webhook Secret** | Secret for verifying webhook signatures. Optional: only operations that wait for a webhook and the DeapiTrigger node need it. The chat model, the prompt boosters, Fast transcription and Web do not | [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks) |
 
 4. Click **Save** to store the credentials
 
@@ -83,7 +84,7 @@ After installation, configure your deAPI credentials:
 ### Available Operations
 
 <Note>
-  **Coming in the next release of `n8n-nodes-deapi`:** the node moves to [API v2](/api/v2/overview), and adds **Image › Edit** and **Extract Text (OCR)**, **Audio › Generate Music**, **Video › Describe**, **Text › Create Embeddings**, the **Fast** transcription mode, the **Web** resource and the **deAPI Chat Model** sub-node. The credential's **Webhook Secret** becomes optional when you only use the chat model. Video › Replace is removed, because its model was retired.
+  **Version 0.5.0** of `n8n-nodes-deapi` runs on [API v2](/api/v2/overview) and adds **Image › Edit** and **Extract Text (OCR)**, **Audio › Generate Music**, **Video › Describe** and **Generate From Audio**, **Text › Create Embeddings**, the **Fast** transcription mode, the **Web** resource and the **deAPI Chat Model** sub-node. **LTX-2.5** is the default video model. The package needs **n8n 2.16 or newer**, because the chat model is built on n8n's AI node SDK. Video › Replace is removed, because its model was retired.
 </Note>
 
 The deAPI node provides three node types:
@@ -108,10 +109,10 @@ Image input operations (**Remove Background**, **Upscale**) accept JPG, JPEG, PN
 
 | Operation | Description | Models |
 | --- | --- | --- |
-| **Generate** | Generate video from text or image(s) | LTX-Video 0.9.8 13B, LTX-2.3 22B Distilled INT8 |
+| **Generate** | Generate video from text or image(s) | LTX-2.5 22B (default), LTX-2.3 22B, LTX-Video 0.9.8 13B |
+| **Generate From Audio** | Generate a video conditioned on an audio file and a text prompt | LTX-2.5 22B (default), LTX-2.3 22B |
 | **Transcribe** | Transcribe video to text (YouTube, Twitch, X, Kick, TikTok URLs or file upload) | Whisper Large V3 Ct2 |
 | **Upscale** | Increase video resolution (2× or 4×) | RealESRGAN Video x2, RealESRGAN Video x4, FlashVSR Tiny |
-| **Remove Background** | Remove background from videos (v2 only) | (see Model Selection) |
 | **Describe** | Timestamped events and scenes of a video from a URL or a file | Marlin 2B |
 
 Video file transcription accepts MP4, MPEG, MOV, AVI, WMV, and OGG files up to 50 MB.
