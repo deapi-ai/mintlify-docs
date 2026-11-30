@@ -133,7 +133,7 @@ For AI assistants and coding tools (Claude, ChatGPT, Cursor, VS Code, Claude Cod
 
 ### Vercel AI SDK
 
-[`@deapi/ai-sdk-provider`](https://www.npmjs.com/package/@deapi/ai-sdk-provider) is a provider for the [Vercel AI SDK](https://ai-sdk.dev): deAPI's [chat models](/openai-compatibility#chat-completions-llms) with streaming, tools, structured output and reasoning, the cost of each call in `providerMetadata`, and image, video, speech, transcription and embedding models. `reasoning_details` returned by `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo` is kept and sent back in the next turn, and chat calls that may already have been billed are not retried. `deapi.transcription('FluidSpeechPro')` gives fast transcription for short audio clips. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+[`@deapi/ai-sdk-provider`](https://www.npmjs.com/package/@deapi/ai-sdk-provider) is a provider for the [Vercel AI SDK](https://ai-sdk.dev): deAPI's [chat models](/openai-compatibility#chat-completions-llms) with streaming, tools, structured output and reasoning, the cost of each call in `providerMetadata`, and image, video, speech, transcription and embedding models. `reasoning_details` returned by `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo` is kept and sent back in the next turn, and chat calls that may already have been billed are not retried.
 
 ```bash
 npm install @deapi/ai-sdk-provider ai
