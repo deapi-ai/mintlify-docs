@@ -178,6 +178,7 @@
               "execution-modes-and-integrations/sillytavern",
               "execution-modes-and-integrations/risuai",
               "execution-modes-and-integrations/marinara-engine",
+              "execution-modes-and-integrations/goose",
               "execution-modes-and-integrations/zapier",
               "execution-modes-and-integrations/pabbly-connect",
               "execution-modes-and-integrations/raycast",
