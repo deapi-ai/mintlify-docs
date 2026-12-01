@@ -82,6 +82,8 @@ asyncio.run(main())
 - **Job price** — `JobResult.price_amount` is the charge of a finished job
 - **Real-time updates** — `client.realtime()` streams job status over WebSocket; with the production API only your Client ID is needed
 
+Since version 0.8.0, `client.request()` calls endpoints that have no typed method yet, with the same authentication, errors and retries. A `ModelCardCache` passed as `model_cache=` lets servers that create a client per user share one model catalogue, fetched once per account. A `429` whose `Retry-After` is longer than `max_retry_after` raises `RateLimitError` at once instead of waiting and retrying early, and `post_rate_limit_retries` sets how often a POST, PATCH or DELETE refused with `429` is sent again. `DeapiError.detail` lists every field error the API returned, not only the first. 0.8.0 has breaking changes, listed in its [release notes](https://github.com/deapi-ai/deapi-python-sdk/releases/tag/v0.8.0).
+
 <Tip>
   For full documentation, configuration options, usage examples, and API reference, visit the [GitHub repository](https://github.com/deapi-ai/deapi-python-sdk). Changes are listed in the [changelog](https://github.com/deapi-ai/deapi-python-sdk/blob/main/CHANGELOG.md).
 </Tip>
@@ -160,6 +162,8 @@ console.log(completion.usage?.cost); // USD charged
 - **Safe auto-retry** — reads retry on 429, 5xx and network errors; job-creating requests are never resent after a timeout or a 5xx, so a job is not charged twice
 - **Model defaults** — parameters you leave out are filled from the model's own card
 - **Browsers** — for apps where each user brings their own key, with `dangerouslyAllowBrowser: true`. Never ship your own key to a browser
+
+Since version 0.2.0, `client.request()` calls endpoints that have no typed method yet, with the same authentication, errors and retries. A `ModelCardCache` passed as `modelCache` lets servers that create a client per user share one model catalogue, fetched once per account. A `429` whose `Retry-After` is longer than `maxRetryAfter` throws `RateLimitError` at once instead of waiting and retrying early, and `postRateLimitRetries` sets how often a POST, PUT, PATCH or DELETE refused with `429` is sent again. `DeapiError.detail` lists every field error the API returned, not only the first. 0.2.0 has breaking changes, listed in its [release notes](https://github.com/deapi-ai/deapi-typescript-sdk/releases/tag/v0.2.0).
 
 <Tip>
   For full documentation, configuration options, runtimes and usage examples, visit the [GitHub repository](https://github.com/deapi-ai/deapi-typescript-sdk).

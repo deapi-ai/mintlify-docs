@@ -59,7 +59,7 @@ The key is checked with deAPI when the client connects. A key deAPI does not acc
 
 ### Available Tools
 
-The deAPI MCP server (version 0.9.0) exposes the following 54 tools:
+The deAPI MCP server (version 0.10.0) exposes the following 54 tools:
 
 #### Image Generation & Manipulation
 
@@ -191,6 +191,10 @@ Generation tools wait for the job to finish and return its outcome in one call:
 **Pricing a URL transcription.** `video_url_transcription_price` accepts either `video_url` or `duration_seconds`, not both. With a URL, the price is read from the source itself. TikTok links can't be quoted by URL — pass `duration_seconds` together with `platform: "tiktok"`. The platform changes the price, so set `platform` whenever you quote by duration.
 
 **Webhooks.** All 17 job tools accept `webhook_url` and an optional `webhook_secret`, and pass them to the API. deAPI then calls your endpoint when the job finishes, so your own systems are notified as well. The tool still waits and returns the result in the conversation. See [Webhooks](/execution-modes-and-integrations/webhooks) for the payload and signature.
+
+**Rate limits.** A request refused with `429` is retried only after a short `Retry-After`; otherwise the tool answers at once with how long to wait and, for a job submission, a price quote or a key change, that nothing was processed or charged. A `429` while the tool is waiting for a job it already submitted does not fail the call: the tool answers as for a job still running (`success: true`, `done: false`, `job_id`, `rate_limited: true`), so the agent checks the job with `check_job_status` instead of submitting it again.
+
+**Refusals.** A retired model (`410`) is named in the error together with the date it was retired and the model to use instead. A `403` says which case it is: the key's IP allowlist does not include the server, the key needs the ADMIN role, or the account is suspended. The tools leave limits (sizes, durations, ranges) to the API and the model list from `get_available_models`: a value out of range comes back as the API's `422`, with every field it refused.
 
 ---
 
