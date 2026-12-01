@@ -243,7 +243,9 @@
               "api/v2/audio/music",
               "api/v2/audio/music-price",
               "api/v2/audio/transcriptions",
-              "api/v2/audio/transcriptions-price"
+              "api/v2/audio/transcriptions-price",
+              "api/v2/audio/transcriptions-sync",
+              "api/v2/audio/transcriptions-sync-price"
             ]
           },
           {

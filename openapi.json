@@ -3214,6 +3214,110 @@
                 ]
             }
         },
+        "/api/v2/audio/transcriptions/sync/price": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Estimate the price of a synchronous transcription",
+                "description": "The price POST /api/v2/audio/transcriptions/sync would charge, from the audio file itself or from a declared `duration_seconds`. Same pricing as the call. Model: `FluidSpeechPro`.",
+                "operationId": "estimateSyncTranscriptionPrice",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptHeader"
+                    }
+                ],
+                "requestBody": {
+                    "description": "The model and either the audio file or its length.",
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SyncTranscribePriceRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Calculated price for the synchronous transcription.",
+                        "headers": {
+                            "X-RateLimit-Policy": {
+                                "$ref": "#/components/headers/X-RateLimit-Policy"
+                            },
+                            "X-RateLimit-Source": {
+                                "$ref": "#/components/headers/X-RateLimit-Source"
+                            },
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Daily-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Limit"
+                            },
+                            "X-RateLimit-Daily-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Remaining"
+                            },
+                            "X-RateLimit-Daily-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Reset"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "required": [
+                                                "price"
+                                            ],
+                                            "properties": {
+                                                "price": {
+                                                    "description": "Price in USD.",
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 0.0044
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitExceeded"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/v2/audio/music/price": {
             "post": {
                 "tags": [
@@ -4734,6 +4838,134 @@
                     },
                     "402": {
                         "$ref": "#/components/responses/KeyLimitExceeded"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v2/audio/transcriptions/sync": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Transcribe short audio synchronously",
+                "description": "Transcribe up to 60 seconds of audio and get the transcript in the same response, typically within one to two seconds. There is no job to poll and no webhook. Built for voice notes, voice commands and other short clips. Model: `FluidSpeechPro` (synchronous models are not listed by GET /api/v2/models). Only a file upload is accepted: for URLs, longer audio, diarization or a forced language use POST /api/v2/audio/transcriptions. A call that fails on our side is never charged. When synchronous capacity is unavailable the call answers 503 instead of queueing: retry shortly (`code: capacity`, with `Retry-After`) or fall back to the asynchronous endpoint (`code: sync_unavailable`).",
+                "operationId": "createSyncTranscription",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptHeader"
+                    }
+                ],
+                "requestBody": {
+                    "description": "The audio file and options.",
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SyncTranscribeRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The transcript.",
+                        "headers": {
+                            "X-RateLimit-Policy": {
+                                "$ref": "#/components/headers/X-RateLimit-Policy"
+                            },
+                            "X-RateLimit-Source": {
+                                "$ref": "#/components/headers/X-RateLimit-Source"
+                            },
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Daily-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Limit"
+                            },
+                            "X-RateLimit-Daily-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Remaining"
+                            },
+                            "X-RateLimit-Daily-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Daily-Reset"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SyncTranscriptionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "$ref": "#/components/responses/KeyLimitExceeded"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AccountSuspended"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitExceeded"
+                    },
+                    "503": {
+                        "description": "Synchronous transcription cannot serve the call right now. Not charged. `code: capacity`: retry after the `Retry-After` seconds. `code: sync_unavailable`: use POST /api/v2/audio/transcriptions.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Seconds to wait before retrying. Sent with `code: capacity` only.",
+                                "schema": {
+                                    "type": "integer",
+                                    "example": 1
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Synchronous transcription is at capacity. Retry shortly or use /api/v2/audio/transcriptions."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "example": "capacity",
+                                            "enum": [
+                                                "capacity",
+                                                "sync_unavailable"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -6541,6 +6773,33 @@
                     }
                 ]
             },
+            "SyncTranscribePriceRequestBody": {
+                "description": "Exactly ONE of `source_file` or `duration_seconds`: sending both is a 422.",
+                "required": [
+                    "model"
+                ],
+                "properties": {
+                    "model": {
+                        "description": "The synchronous transcription model: use `FluidSpeechPro`, the same as on POST /api/v2/audio/transcriptions/sync. Synchronous models are not listed by GET /api/v2/models.",
+                        "type": "string",
+                        "example": "FluidSpeechPro"
+                    },
+                    "source_file": {
+                        "description": "The audio file to price, measured exactly as the transcription call measures it. Same limits: up to 60 seconds and 16 MiB. Mutually exclusive with `duration_seconds`.",
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "duration_seconds": {
+                        "description": "Audio length in seconds to price without uploading the file (0.1-60). Mutually exclusive with `source_file`.",
+                        "type": "number",
+                        "format": "float",
+                        "example": 11,
+                        "maximum": 60,
+                        "minimum": 0.1
+                    }
+                },
+                "type": "object"
+            },
             "Txt2MusicPriceRequestBody": {
                 "description": "Every example in this schema is a working set for the `model` example shown — they are not defaults and not portable. Sizes, step counts, frame counts and frame rates are all per-model: read `info.limits` and `info.defaults` for the model you actually intend to use from `GET /api/v2/models`. Substituting a different `model` while keeping these values is the most common source of a 422.",
                 "required": [
@@ -8058,6 +8317,170 @@
                         "type": "object"
                     }
                 ]
+            },
+            "SyncTranscribeRequestBody": {
+                "required": [
+                    "model",
+                    "source_file"
+                ],
+                "properties": {
+                    "model": {
+                        "description": "The synchronous transcription model: use `FluidSpeechPro`. Synchronous models are not listed by GET /api/v2/models, so the slug is given here. A model built for the asynchronous endpoint is refused with a 422.",
+                        "type": "string",
+                        "example": "FluidSpeechPro"
+                    },
+                    "source_file": {
+                        "description": "The audio to transcribe: up to 60 seconds and 16 MiB. The type is detected from the content, not the file name: AAC, MP3, M4A/MP4, OGG/Opus, WAV, WebM and FLAC are accepted, including browser voice recordings (WebM/Opus from Chrome, MP4/AAC from Safari). A video file is accepted too, and its audio track is transcribed. Longer or larger audio is refused with a 422 that points at POST /api/v2/audio/transcriptions.",
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "include_ts": {
+                        "description": "Return timestamps in `segments`. Same name and meaning as on POST /api/v2/audio/transcriptions.",
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "example": false,
+                        "default": false
+                    },
+                    "ts_level": {
+                        "description": "Timestamp granularity when `include_ts` is true: `segment` (one entry per sentence-like segment) or `word` (one segment covering the whole audio, with per-word timing in `words`). Ignored without `include_ts`.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "segment",
+                        "default": "segment",
+                        "enum": [
+                            "segment",
+                            "word",
+                            null
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "SyncTranscriptionSegment": {
+                "required": [
+                    "start",
+                    "end",
+                    "text"
+                ],
+                "properties": {
+                    "start": {
+                        "description": "Start, in seconds from the beginning of the audio.",
+                        "type": "number",
+                        "format": "float",
+                        "example": 0
+                    },
+                    "end": {
+                        "description": "End, in seconds from the beginning of the audio.",
+                        "type": "number",
+                        "format": "float",
+                        "example": 4.12
+                    },
+                    "text": {
+                        "description": "What was said in this segment.",
+                        "type": "string",
+                        "example": "And so, my fellow Americans,"
+                    },
+                    "words": {
+                        "description": "Per-word timing. Present only with `ts_level: word`.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "word",
+                                "start",
+                                "end"
+                            ],
+                            "properties": {
+                                "word": {
+                                    "type": "string",
+                                    "example": "Americans,"
+                                },
+                                "start": {
+                                    "type": "number",
+                                    "format": "float",
+                                    "example": 2.9
+                                },
+                                "end": {
+                                    "type": "number",
+                                    "format": "float",
+                                    "example": 3.6
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "SyncTranscriptionResponse": {
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "required": [
+                            "request_id",
+                            "transcription",
+                            "duration",
+                            "language",
+                            "price"
+                        ],
+                        "properties": {
+                            "request_id": {
+                                "description": "Unique id of this request. It appears in your usage history; quote it when contacting support.",
+                                "type": "string",
+                                "format": "uuid",
+                                "example": "5558e657-baa6-44f6-946c-e44578ffe9e1"
+                            },
+                            "transcription": {
+                                "description": "The full transcript. An empty string when the audio carries no recognisable speech.",
+                                "type": "string",
+                                "example": "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country."
+                            },
+                            "duration": {
+                                "description": "Audio length in seconds, as measured by deAPI.",
+                                "type": "number",
+                                "format": "float",
+                                "example": 11
+                            },
+                            "language": {
+                                "description": "Detected language code, e.g. `en`. The language is detected automatically and cannot be set. Null when it could not be determined.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "en"
+                            },
+                            "price": {
+                                "description": "What this call cost, in USD. Charged only when the call answers 200.",
+                                "type": "number",
+                                "format": "float",
+                                "example": 0.0044
+                            },
+                            "ts_level": {
+                                "description": "Present only when timestamps were requested.",
+                                "type": "string",
+                                "example": "segment",
+                                "enum": [
+                                    "segment",
+                                    "word"
+                                ]
+                            },
+                            "segments": {
+                                "description": "Present only when timestamps were requested.",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/SyncTranscriptionSegment"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
             },
             "VideoDescriptionRequestBody": {
                 "description": "A source is MANDATORY and comes in exactly one of two shapes — `video_url` for a hosted video, or `video_file` for an upload. Sending neither is a 422, and sending both is a 422 as well; the `oneOf` below is that choice, not a pair of optional fields. Everything else applies to both. The `/price` twin of this endpoint accepts a third shape, `duration_seconds`, which this one does not.",
