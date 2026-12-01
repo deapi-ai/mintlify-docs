@@ -6,10 +6,6 @@ description: "Fast transcription for short audio clips such as voice notes, voic
 
 Fast transcription for **short audio clips**: voice notes, voice commands and other short recordings where you need the text right away. Upload the clip and the transcript comes back in the response body. Clips have to fit the current [limits](#limits). For longer audio, or for URL sources such as YouTube or TikTok, use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions).
 
-<Warning>
-  **Limited availability.** Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
-</Warning>
-
 <Info>
   **Synchronous.** The transcript comes back in the response body, typically in about 1.5 seconds for 10 seconds of audio. There is no job to poll, no webhook and no WebSocket event. `request_id` in the response is only an identifier for support. The amount charged is returned in `price`.
 </Info>
@@ -95,10 +91,10 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
 
 | Status | When |
 | --- | --- |
-| `404` | Synchronous transcription is not available for your account. |
+| `404` | Synchronous transcription is not available for this request. Use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions) instead. |
 | `422` | `errors.source_file`: the clip is too long for synchronous transcription (the message states the current limit). Send it to the regular [Audio/Video Transcription](/api/v2/audio/transcriptions) instead. |
 | `422` | `errors.source_file`: the file is empty, unreadable, of an unsupported type or over the size [limit](#limits). |
-| `422` | `errors.model`: `This model is not available on your plan.` Your account has no access to synchronous transcription. |
+| `422` | `errors.model`: `This model is not available on your plan.` Synchronous transcription is not available for this request. Use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions) instead. |
 | `422` | `errors.balance`: `Not enough balance.` Top up and retry. |
 | `429` | Rate limit reached. Synchronous transcription counts against the same rate limit as audio transcription; read the `X-RateLimit-*` response headers and see [Limits & Quotas](/limits-and-quotas). |
 

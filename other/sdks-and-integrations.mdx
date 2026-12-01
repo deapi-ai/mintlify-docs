@@ -84,7 +84,7 @@ asyncio.run(main())
 - **Type-safe** — full type hints, Pydantic v2 models, `py.typed` marker
 - **Webhook verification** — HMAC-SHA256 signature validation
 - **Price calculation** — every method has a `_price` counterpart to check cost before submitting
-- **Fast transcription** — `client.transcription.transcribe_sync()` for short audio clips, with the text, detected language and price in the response, and `transcribe_sync_price()` to quote it. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+- **[Fast transcription](/api/v2/audio/transcriptions-sync)** — `client.transcription.transcribe_sync()` for short audio clips, with the text, detected language and price in the response, and `transcribe_sync_price()` to quote it.
 - **Chat** — `client.chat.completions.create()` with deAPI's [chat models](/openai-compatibility#chat-completions-llms), streaming, `usage.cost` and `reasoning_content` / `reasoning_details`. Chat requests are never retried automatically, because each accepted request is billed
 - **Web** — `client.web.search()` and `client.web.contents()`, with `search_price()` and `contents_price()`. Web search is in limited availability; accounts without access get a 404.
 - **Retired models** — `ModelRetiredError` (HTTP 410) with `retired_at` and `replacement`
@@ -160,7 +160,7 @@ console.log(completion.usage?.cost); // USD charged
 - **Full API v2 coverage** — images, video, video description, audio (TTS, voice cloning, music), transcription, embeddings, OCR, prompt enhancement, models, account, usage and API keys
 - **Price calculation** — every method has a free `...Price` counterpart (e.g. `client.images.generatePrice()`) to check cost before submitting
 - **Chat** — `client.chat.completions.create()` on the OpenAI-compatible API, streaming, `usage.cost` and `reasoning_content` / `reasoning_details`. Chat requests are never retried automatically, because each accepted request is billed
-- **Fast transcription** — `client.transcription.transcribeSync()` for short audio clips, with the text, detected language and price in the response. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+- **[Fast transcription](/api/v2/audio/transcriptions-sync)** — `client.transcription.transcribeSync()` for short audio clips, with the text, detected language and price in the response.
 - **Web** — `client.web.search()` and `client.web.contents()`. Web search is in limited availability; accounts without access get a 404.
 - **Job polling** — `await job.wait()` with exponential backoff
 - **Real-time updates** — live job status over WebSocket with `client.realtime()`

@@ -3220,7 +3220,7 @@
                     "Client API v2"
                 ],
                 "summary": "Estimate the price of a fast transcription",
-                "description": "Estimate the price of a fast transcription of a short audio clip. Provide one of: duration_seconds or source_file. Billed per second of audio. Nothing is charged for the quote. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
+                "description": "Estimate the price of a fast transcription of a short audio clip. Provide one of: duration_seconds or source_file. Billed per second of audio. Nothing is charged for the quote.",
                 "operationId": "estimateTranscriptionSyncPrice",
                 "parameters": [
                     {
@@ -3299,7 +3299,7 @@
                         }
                     },
                     "404": {
-                        "description": "Synchronous transcription is not available for this account."
+                        "description": "Synchronous transcription is not available for this request; use POST /api/v2/audio/transcriptions instead."
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationError"
@@ -4850,7 +4850,7 @@
                     "Client API v2"
                 ],
                 "summary": "Fast transcription for short audio clips",
-                "description": "Fast transcription for short audio clips such as voice notes and voice commands: the text comes back in the response. Synchronous: no job, no polling, no webhook. The language is detected automatically. Clips must fit the current limits on length and size (see https://docs.deapi.ai/api/v2/audio/transcriptions-sync#limits). For longer audio, or for URL sources, use POST /api/v2/audio/transcriptions. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.",
+                "description": "Fast transcription for short audio clips such as voice notes and voice commands: the text comes back in the response. Synchronous: no job, no polling, no webhook. The language is detected automatically. Clips must fit the current limits on length and size (see https://docs.deapi.ai/api/v2/audio/transcriptions-sync#limits). For longer audio, or for URL sources, use POST /api/v2/audio/transcriptions.",
                 "operationId": "createTranscriptionSync",
                 "parameters": [
                     {
@@ -4987,10 +4987,10 @@
                         }
                     },
                     "404": {
-                        "description": "Synchronous transcription is not available for this account."
+                        "description": "Synchronous transcription is not available for this request; use POST /api/v2/audio/transcriptions instead."
                     },
                     "422": {
-                        "description": "Validation failed. On `source_file`: the clip is too long for synchronous transcription (the message states the current limit; send it to POST /api/v2/audio/transcriptions instead), or the file is empty, unreadable, of an unsupported type or too large. On `model`: the account has no access to synchronous transcription (\"This model is not available on your plan.\"). On `balance`: not enough balance.",
+                        "description": "Validation failed. On `source_file`: the clip is too long for synchronous transcription (the message states the current limit; send it to POST /api/v2/audio/transcriptions instead), or the file is empty, unreadable, of an unsupported type or too large. On `model`: synchronous transcription is not available for this request (\"This model is not available on your plan.\"); use POST /api/v2/audio/transcriptions instead. On `balance`: not enough balance.",
                         "content": {
                             "application/json": {
                                 "schema": {
