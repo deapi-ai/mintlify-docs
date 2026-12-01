@@ -167,6 +167,10 @@ The table below shows which **task types** deAPI supports. To see which models a
   **Unified transcription.** The transcription endpoint (`POST /api/v2/audio/transcriptions`, v1: `POST /api/v1/client/transcribe`) auto-detects URL vs. file upload and covers all four transcription tasks. It is an endpoint, not a separate `inference_types` value — filter models by `audio2text`, `video2text`, `audio_file2text` or `video_file2text`.
 </Note>
 
+<Note>
+  **Synchronous transcription is not in the list.** [POST /api/v2/audio/transcriptions/sync](/api/v2/audio/transcriptions-sync) runs on `FluidSpeechPro`, which the models endpoint does not return. Use the slug exactly as written.
+</Note>
+
 <Warning>
   **`inference_types` values are not URL paths.** They identify a task when filtering the models endpoint and when reading a model's capabilities — they are **not** endpoint names. Building a request URL from an `inference_types` value returns `404`. Always take the path from the endpoint's reference page.
 
