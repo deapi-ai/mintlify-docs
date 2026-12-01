@@ -7,7 +7,7 @@ description: "Transcribe up to 60 seconds of audio and get the transcript in the
 Upload a short audio clip and get the transcript back in the response body, typically within one to two seconds. Built for voice notes, voice commands, voice input in chat and other short clips where polling a job would be slower than the transcription itself.
 
 <Info>
-  **Synchronous.** The transcript comes back in the response body. There is no job to poll, no webhook and no job status — `request_id` in the response is only an identifier for your usage history and for support. The amount charged is returned in `price`.
+  **Synchronous.** The transcript comes back in the response body. There is nothing to poll and no webhook. `request_id` identifies the call in your usage history and for support; the finished request can also be looked up later with `GET /api/v2/jobs/{request_id}` ([Job Results](/api/v2/utilities/jobs)). The amount charged is returned in `price`.
 </Info>
 
 <Note>
@@ -56,13 +56,13 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
 {
   "data": {
     "request_id": "59ed02e3-3257-4f10-88ea-fc4281b7aa4a",
-    "transcription": "All free men, wherever they may live, are citizens of Berlin. And therefore, as a free man, I take pride in the words Ich bin ein Berliner.",
+    "transcription": "All, all free men, wherever they may live, are citizens of Berlin. And therefore, as a free man, I take pride in the words Ich bin ein Berliner.",
     "duration": 22.999,
     "language": "en",
     "price": 0.0092,
     "ts_level": "segment",
     "segments": [
-      { "start": 0.14, "end": 8.86, "text": "All free men, wherever they may live, are citizens of Berlin." },
+      { "start": 0.14, "end": 8.86, "text": "All, all free men, wherever they may live, are citizens of Berlin." },
       { "start": 10.06, "end": 19.1, "text": "And therefore, as a free man, I take pride in the words Ich bin ein Berliner." }
     ]
   }
