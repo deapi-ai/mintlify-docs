@@ -107,12 +107,8 @@ The deAPI MCP server (version 0.9.0) exposes the following 54 tools:
 | `text_to_music_price`           | Calculate price for music generation                  |
 | `audio_transcription_price`     | Calculate price for audio file transcription          |
 | `audio_url_transcription_price` | Calculate price for audio URL transcription           |
-| `audio_transcription_sync`      | Fast transcription for short audio clips such as voice notes and commands: the text, detected language and price come back in the same call, with no job to wait for. Longer audio goes to `audio_transcription` |
+| `audio_transcription_sync`      | [Fast transcription](/api/v2/audio/transcriptions-sync) for short audio clips such as voice notes and commands: the text, detected language and price come back in the same call, with no job to wait for. Longer audio goes to `audio_transcription` |
 | `audio_transcription_sync_price` | Calculate price for a fast transcription             |
-
-<Note>
-  Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
-</Note>
 
 #### Web
 

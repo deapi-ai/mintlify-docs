@@ -85,6 +85,8 @@ After installation, configure your deAPI credentials:
 
 <Note>
   **Version 0.5.0** of `n8n-nodes-deapi` runs on [API v2](/api/v2/overview) and adds **Image › Edit** and **Extract Text (OCR)**, **Audio › Generate Music**, **Video › Describe** and **Generate From Audio**, **Text › Create Embeddings**, the **Fast** transcription mode, the **Web** resource and the **deAPI Chat Model** sub-node. **LTX-2.5** is the default video model. The package needs **n8n 2.16 or newer**, because the chat model is built on n8n's AI node SDK. Video › Replace is removed, because its model was retired.
+
+  Since **version 0.5.1**, operations that wait for a deAPI webhook take one input item per run and stop with an error when they get more. To process several items, put a **Loop Over Items** node with Batch Size 1 in front of the deAPI node. Operations that answer right away (Web, the prompt boosters, Fast transcription) process every item.
 </Note>
 
 The deAPI node provides three node types:
@@ -128,7 +130,7 @@ Transcription runs on **Whisper Large V3 Ct2**, which also handles TikTok URLs.
 
 Audio transcription accepts AAC, MP3, OGG, WebM files up to 20 MB.
 
-The **Fast** mode is fast transcription for short audio clips such as voice notes. When the API turns a clip down (for example because it is too long), the node shows the API's message and suggests the default Asynchronous mode. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+The **Fast** mode is [fast transcription](/api/v2/audio/transcriptions-sync) for short audio clips such as voice notes. When the API turns a clip down (for example because it is too long), the node shows the API's message and suggests the default Asynchronous mode.
 
 ##### **Text Operations**
 
