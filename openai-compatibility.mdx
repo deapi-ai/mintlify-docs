@@ -398,7 +398,7 @@ Prices are in USD per **1M tokens**, read from `pricing` in `GET /v1/models` on 
 - `gpt-6-luna` also bills cache writes, at $0.13125 per 1M tokens (`pricing.input_cache_write`).
 - `deepseek-v4.1-flash:economy` is the same model as `deepseek-v4.1-flash` at a 20% lower price. It is a separate model ID, so pass the whole string, `:economy` included.
 - `json_schema` means the model lists `structured_outputs`, and `stop` means it lists `stop`, in `supported_parameters`. `glm-5.3` takes neither: it accepts `response_format: {"type": "json_object"}` but answers `400` to `json_schema` and to `stop`. `gpt-6-luna` answers `400` to `stop`.
-- **✓ (reasoning off)**: on `hy3`, `kimi-k3` and the four `seed` models, `stop` works only together with `reasoning_effort: "none"`. With reasoning on, it answers `400 unsupported_parameter` (`'stop' is not supported with this model while reasoning is on. Set 'reasoning_effort' to 'none' to use 'stop'.`). `supported_parameters` lists `stop` for these models without this condition.
+- **✓ (reasoning off)**: on `hy3`, `kimi-k3` and the four `seed` models, `stop` works only together with `reasoning_effort: "none"`. With reasoning on, it answers `400 unsupported_parameter` (`'stop' is not supported with this model while reasoning is on. Set 'reasoning_effort' to 'none' to use 'stop'.`).
 - **Context** is the maximum context window (`context_length`). **Max output** is the largest `max_tokens` / `max_completion_tokens` the model accepts (`top_provider.max_completion_tokens`), and it includes reasoning tokens. `kimi-k3`, for example, takes up to 1,000,000 tokens of context and up to 131,072 output tokens per request.
 - `reasoning_effort`: most models accept all values (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`). `glm-5.3` accepts only `low`, `high` and `max`, and `gpt-6-luna` accepts every value except `minimal`. An unsupported value returns `400 unsupported_value` listing the supported ones. `none` and `minimal` do not turn reasoning off on every model. See [Reasoning](#reasoning).
 - All 13 models support `tools` with `tool_choice: "auto"` and `response_format`. `tool_choice: "required"` and a named function work only on some models, see [Tool calling](#tool-calling).
@@ -494,7 +494,7 @@ print(r.choices[0].message.content)              # "The weather in Warsaw is cur
 | `"required"` | `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-6-luna`, `kimi-k3`, `seed-2.0-lite`, `seed-2.0-pro` |
 | A named function (`{"type": "function", "function": {"name": "…"}}`) | The same six, plus `hy3` |
 
-On the other models, `"required"` and a named function answer `400 unsupported_parameter` (`The model does not support 'tool_choice' as requested.`). On `glm-5.3-flash` they need reasoning on: combined with `reasoning_effort: "none"` they answer `400`. `supported_parameters` lists `tool_choice` on every model and does not tell these values apart.
+On the other models, `"required"` and a named function answer `400 unsupported_parameter` (`The model does not support 'tool_choice' as requested.`). On `glm-5.3-flash` they need reasoning on: combined with `reasoning_effort: "none"` they answer `400`.
 
 ### Structured outputs
 
