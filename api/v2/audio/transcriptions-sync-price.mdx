@@ -1,28 +1,34 @@
 ---
-title: "Fast Transcription Price Calculation"
+title: "Synchronous Transcription Price Calculation"
 openapi: "/openapi.json POST /api/v2/audio/transcriptions/sync/price"
 ---
 
-Estimate the cost of a [fast transcription of a short audio clip](/api/v2/audio/transcriptions-sync) before sending it. Nothing is charged for the quote.
+Get the price [Synchronous Transcription](/api/v2/audio/transcriptions-sync) would charge for a clip, before sending it.
 
-Quote from one of two inputs, sent as `multipart/form-data` together with `model`: a bare `duration_seconds` (within the [limits](/api/v2/audio/transcriptions-sync#limits)), or the `source_file` itself. Sending both is rejected with `422`.
+Quote from exactly one of two inputs:
 
-Synchronous transcription is billed per second of audio. Timestamps (`include_ts`, `ts_level`) do not change the price, so the quote needs only the length of the clip.
+- **`source_file`** — the audio file itself, measured the same way the transcription call measures it. The same limits apply: up to 60 seconds and 16 MiB.
+- **`duration_seconds`** — the clip length (0.1–60), without uploading anything.
+
+Sending both, or neither, is rejected with `422`. The model is `FluidSpeechPro`, the same as on the transcription call.
 
 ```bash
 curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync/price" \
   -H "Authorization: Bearer $DEAPI_API_KEY" \
+  -H "Content-Type: application/json" \
   -H "Accept: application/json" \
-  -F "model=FluidSpeechPro" \
-  -F "duration_seconds=60"
+  -d '{
+    "model": "FluidSpeechPro",
+    "duration_seconds": 11
+  }'
 ```
 
-```json Example response
+```json
 {
   "data": {
-    "price": 0.024
+    "price": 0.0044
   }
 }
 ```
 
-This is an example response. The price in it is only an illustration, not the rate: call this endpoint to get the price for your account.
+Timestamps do not change the price, so the quote takes no `include_ts` or `ts_level`.

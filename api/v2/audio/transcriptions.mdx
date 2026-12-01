@@ -12,6 +12,10 @@ For short audio clips (voice notes, voice commands) where you need the text imme
   Source detection is automatic: pass a public URL in `source_url` (audio and video both use this one field), or upload a file via multipart `source_file`. There are no `video_url` / `audio_url` fields.
 </Info>
 
+<Tip>
+  **Clip of 60 seconds or less?** [Synchronous Transcription](/api/v2/audio/transcriptions-sync) returns the transcript in the response itself, with no job to poll.
+</Tip>
+
 <Note>
   **Prerequisite:** Consult the [Model Selection](/api/v2/utilities/models) endpoint to identify a valid model `slug` and check supported languages.
 </Note>

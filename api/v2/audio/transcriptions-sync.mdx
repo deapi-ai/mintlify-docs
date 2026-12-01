@@ -1,45 +1,45 @@
 ---
-title: "Fast Transcription for Short Audio"
+title: "Synchronous Transcription"
 openapi: "/openapi.json POST /api/v2/audio/transcriptions/sync"
-description: "Fast transcription for short audio clips such as voice notes, voice commands and short recordings. The text comes back in the same response, with no job and no polling."
+description: "Transcribe up to 60 seconds of audio and get the transcript in the same response — no job to poll, no webhook."
 ---
 
-Fast transcription for **short audio clips**: voice notes, voice commands and other short recordings where you need the text right away. Upload the clip and the transcript comes back in the response body. Clips have to fit the current [limits](#limits). For longer audio, or for URL sources such as YouTube or TikTok, use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions).
+Upload a short audio clip and get the transcript back in the response body, typically within one to two seconds. Built for voice notes, voice commands, voice input in chat and other short clips where polling a job would be slower than the transcription itself.
 
 <Info>
-  **Synchronous.** The transcript comes back in the response body, typically in about 1.5 seconds for 10 seconds of audio. There is no job to poll, no webhook and no WebSocket event. `request_id` in the response is only an identifier for support. The amount charged is returned in `price`.
+  **Synchronous.** The transcript comes back in the response body. There is no job to poll, no webhook and no job status — `request_id` in the response is only an identifier for your usage history and for support. The amount charged is returned in `price`.
 </Info>
 
-### Limits
-
 <Note>
-  These are the current limits. They are set by the API and may change. This section is where they are kept up to date.
+  **The model is `FluidSpeechPro`.** Synchronous models are not listed by [GET /api/v2/models](/api/v2/utilities/models), so use the slug exactly as written here. A model built for the asynchronous endpoint, such as `WhisperLargeV3Ct2`, is rejected with `422`.
 </Note>
 
-| Limit | Current value |
-| --- | --- |
-| Audio length | up to **60 seconds** |
-| File size | up to **16 MiB** |
-| `duration_seconds` on [the price endpoint](/api/v2/audio/transcriptions-sync-price) | up to **60** |
+### Sync or async
 
-A clip over a limit is rejected with `422` on `source_file`, and the message states the current limit. Send such audio to the regular [Audio/Video Transcription](/api/v2/audio/transcriptions), which takes the same field names. A quote for a longer duration is rejected with `422` as well (`The duration seconds field must not be greater than 60.`).
+| | Synchronous (this endpoint) | [Asynchronous](/api/v2/audio/transcriptions) |
+| --- | --- | --- |
+| Result | In the response | Job to poll, or a webhook |
+| Model | `FluidSpeechPro` | `WhisperLargeV3Ct2` |
+| Source | File upload only | File upload or URL (YouTube, TikTok, Instagram, X, Twitch, Kick) |
+| Length | Up to 60 seconds, 16 MiB | Long audio and video |
+| Language | Detected automatically | Detected, or hinted with `lang` |
+| Timestamps | `segment` and `word` | `segment` and `word` |
+| Speaker labels | No | Yes (`diarize`) |
 
-### Input
+### Audio input
 
-Send `multipart/form-data` with:
+Send the clip as multipart `source_file`. The type is detected from the content, not the file name: AAC, MP3, M4A/MP4, OGG/Opus, WAV, WebM and FLAC are accepted, including browser voice recordings (WebM/Opus from Chrome, MP4/AAC from Safari). A video file is accepted too, and its audio track is transcribed.
 
-- **`source_file`** is the audio clip, within the [limits](#limits). Accepted types: `audio/aac`, `audio/mpeg`, `audio/mp4`, `audio/x-m4a`, `audio/ogg`, `audio/wav`, `audio/webm`, `audio/flac`, `video/webm` and `video/mp4`. Voice recordings made in the browser (WebM or MP4) can be sent as they are.
-- **`model`** is `FluidSpeechPro`.
-- **`include_ts`** set to `true` returns timestamps in `segments` (default `false`).
-- **`ts_level`** is `segment` (default) or `word`. It only applies with `include_ts=true`, and `word` adds a `words` list to every segment.
+A clip longer than 60 seconds is rejected with `422` and a message pointing at the asynchronous endpoint. Nothing is charged.
 
-There is no language parameter: the language of the clip is detected automatically and returned in `language`.
+### Timestamps
 
-<Note>
-  This model is not listed by [GET /models](/api/v2/utilities/models); use `model: FluidSpeechPro`.
-</Note>
+Set `include_ts: true` to get a `segments` array next to the transcript. `ts_level` picks the granularity:
 
-Always send `Accept: application/json`. Without it, a validation error is answered with a redirect instead of JSON.
+- **`segment`** (default) — one entry per sentence-like segment, each with `start`, `end` and `text`.
+- **`word`** — one segment covering the whole clip, with per-word timing in `words`.
+
+Timestamps do not change the price. `ts_level` is ignored when `include_ts` is not set.
 
 ### Example
 
@@ -48,60 +48,51 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
   -H "Authorization: Bearer $DEAPI_API_KEY" \
   -H "Accept: application/json" \
   -F "model=FluidSpeechPro" \
-  -F "source_file=@voice-note.webm" \
-  -F "include_ts=true" \
-  -F "ts_level=word"
+  -F "source_file=@voice-note.m4a" \
+  -F "include_ts=true"
 ```
 
-```json Example response
+```json
 {
   "data": {
-    "request_id": "0d9e7b42-5c18-4f3a-8b6d-2e1a9c7f4b85",
-    "transcription": "Hi, this is a short voice note.",
-    "duration": 2.3,
+    "request_id": "59ed02e3-3257-4f10-88ea-fc4281b7aa4a",
+    "transcription": "All free men, wherever they may live, are citizens of Berlin. And therefore, as a free man, I take pride in the words Ich bin ein Berliner.",
+    "duration": 22.999,
     "language": "en",
-    "price": 0.00092,
-    "ts_level": "word",
+    "price": 0.0092,
+    "ts_level": "segment",
     "segments": [
-      {
-        "start": 0,
-        "end": 2.1,
-        "text": "Hi, this is a short voice note.",
-        "words": [
-          { "word": "Hi,", "start": 0, "end": 0.42 },
-          { "word": "this", "start": 0.42, "end": 0.7 },
-          { "word": "is", "start": 0.7, "end": 0.86 },
-          { "word": "a", "start": 0.86, "end": 0.96 },
-          { "word": "short", "start": 0.96, "end": 1.32 },
-          { "word": "voice", "start": 1.32, "end": 1.68 },
-          { "word": "note.", "start": 1.68, "end": 2.1 }
-        ]
-      }
+      { "start": 0.14, "end": 8.86, "text": "All free men, wherever they may live, are citizens of Berlin." },
+      { "start": 10.06, "end": 19.1, "text": "And therefore, as a free man, I take pride in the words Ich bin ein Berliner." }
     ]
   }
 }
 ```
 
-- `ts_level` and `segments` are present only when `include_ts=true`. With `ts_level=segment`, segments carry no `words`.
-- `duration` is the length of the audio in seconds, as a float. This is what is billed.
-- Words keep their punctuation (`"note."`), and a short clip may come back as a single segment.
-- `price` in this example is only an illustration. Use [Fast Transcription Price](/api/v2/audio/transcriptions-sync-price) to get the price for your account.
+`ts_level` and `segments` are present only when timestamps were requested.
 
-### Errors
-
-| Status | When |
-| --- | --- |
-| `404` | Synchronous transcription is not available for this request. Use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions) instead. |
-| `422` | `errors.source_file`: the clip is too long for synchronous transcription (the message states the current limit). Send it to the regular [Audio/Video Transcription](/api/v2/audio/transcriptions) instead. |
-| `422` | `errors.source_file`: the file is empty, unreadable, of an unsupported type or over the size [limit](#limits). |
-| `422` | `errors.model`: `This model is not available on your plan.` Synchronous transcription is not available for this request. Use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions) instead. |
-| `422` | `errors.balance`: `Not enough balance.` Top up and retry. |
-| `429` | Rate limit reached. Synchronous transcription counts against the same rate limit as audio transcription; read the `X-RateLimit-*` response headers and see [Limits & Quotas](/limits-and-quotas). |
+**A clip with no speech returns an empty transcript, not an error.** Silence, music only or ambient noise answers `200` with `transcription: ""` and `language: null`, and the call is billed like any other. Branch on the empty string rather than treating it as a failure.
 
 ### Pricing
 
-Billed per second of audio, from the `duration` in the response. Use [Fast Transcription Price](/api/v2/audio/transcriptions-sync-price) to get a quote before sending the clip.
+Billed per second of audio: **0.0004 USD per second** (0.024 USD per minute), with no per-request fee. A 10-second voice note costs 0.004 USD. You are charged only when the call answers `200`. To get a quote first, use [Synchronous Transcription Price Calculation](/api/v2/audio/transcriptions-sync-price).
+
+### When the call cannot be served
+
+The endpoint never queues. When it cannot transcribe right away it answers `503` and charges nothing. The `code` field says what to do:
+
+| `code` | Meaning | What to do |
+| --- | --- | --- |
+| `capacity` | Momentarily at capacity | Retry after the number of seconds in the `Retry-After` header |
+| `sync_unavailable` | Synchronous transcription is temporarily unavailable | Send the clip to [POST /api/v2/audio/transcriptions](/api/v2/audio/transcriptions) instead |
+
+```json
+{
+  "message": "Synchronous transcription is temporarily unavailable. Use /api/v2/audio/transcriptions.",
+  "code": "sync_unavailable"
+}
+```
 
 <Tip>
-  **Fast or regular?** Use this endpoint for short clips when you need the text immediately. For longer audio, for URL sources, or when you need diarization or source metadata, use the regular [Audio/Video Transcription](/api/v2/audio/transcriptions).
+  Build the fallback in from the start: on `503` with `code: sync_unavailable`, submit the same file to the asynchronous endpoint with `WhisperLargeV3Ct2` and poll the job as usual.
 </Tip>

@@ -25,7 +25,7 @@ Example pricing is shown below for reference; exact, up-to-date rates are always
 | Video Animation (Image-to-Video) | source image \+ motion interpolation | 0.001737 USD for 2s, 256×256 | `POST /api/v2/videos/animations` |
 | Transcription (URL \+ file, all sources) | duration | from 0.05 USD per hour | `POST /api/v2/audio/transcriptions` |
 | Transcription — TikTok & Instagram (WhisperLargeV3Ct2) | video length band | 0.015–0.105 USD per video | `POST /api/v2/audio/transcriptions` |
-| Fast transcription for short audio | duration, per second | Use `/price` endpoint | `POST /api/v2/audio/transcriptions/sync` |
+| Synchronous transcription (FluidSpeechPro, clips up to 60 s) | duration | 0.0004 USD per second (0.024 USD per minute) | `POST /api/v2/audio/transcriptions/sync` |
 | Source metadata add-on (YouTube / TikTok / Instagram) | per request | 0.005 USD | `include_metadata: true` |
 | Word timestamps \+ diarization add-on (WhisperLargeV3Ct2) | \+50% of transcription price | segment timestamps are free | `ts_level: "word"`, `diarize: true` |
 | Image OCR | input resolution | 0.00928 USD per image at 1024×1024 | `POST /api/v2/images/ocr` |
@@ -142,6 +142,13 @@ A failed job is normally refunded — `refunded: true` and `price.amount: 0`. No
 Every other source — YouTube, X, Twitch, Kick, uploaded files — is billed by duration.
 
 **Segment timestamps are free.** `include_ts: true` with the default `ts_level: "segment"` costs the same as a plain transcription. On `WhisperLargeV3Ct2` only word-level timestamps (`ts_level: "word"`) and speaker diarization (`diarize: true`) add **+50%** to the transcription price — diarization carries that surcharge at any granularity, `segment` included.
+
+**Synchronous transcription — FluidSpeechPro**
+
+- [Synchronous Transcription](/api/v2/audio/transcriptions-sync) returns the transcript of a clip up to 60 seconds in the response itself.
+- Billed per second of audio: **0.0004 USD per second** (0.024 USD per minute), with no per-request fee. A 10-second voice note costs 0.004 USD.
+- Segment and word timestamps are included in the price.
+- A call that answers `503` or `422` is not charged.
 
 **Source metadata add-on (YouTube, TikTok & Instagram)**
 
