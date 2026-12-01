@@ -81,11 +81,13 @@ asyncio.run(main())
 - **Retired models** — `ModelRetiredError` (HTTP 410) with `retired_at` and `replacement`
 - **Job price** — `JobResult.price_amount` is the charge of a finished job
 - **Real-time updates** — `client.realtime()` streams job status over WebSocket; with the production API only your Client ID is needed
-
-Since version 0.8.0, `client.request()` calls endpoints that have no typed method yet, with the same authentication, errors and retries. A `ModelCardCache` passed as `model_cache=` lets servers that create a client per user share one model catalogue, fetched once per account. A `429` whose `Retry-After` is longer than `max_retry_after` raises `RateLimitError` at once instead of waiting and retrying early, and `post_rate_limit_retries` sets how often a POST, PATCH or DELETE refused with `429` is sent again. `DeapiError.detail` lists every field error the API returned, not only the first. 0.8.0 has breaking changes, listed in its [release notes](https://github.com/deapi-ai/deapi-python-sdk/releases/tag/v0.8.0).
+- **Raw requests** — `client.request()` calls endpoints that have no typed method yet, with the same authentication, errors and retries
+- **Shared model cache** — a `ModelCardCache` passed as `model_cache=` lets servers that create a client per user share one model catalogue, fetched once per account
+- **Bounded rate-limit waits** — a `429` whose `Retry-After` is longer than `max_retry_after` raises `RateLimitError` at once instead of waiting and retrying early; `post_rate_limit_retries` sets how often a POST, PATCH or DELETE refused with `429` is sent again
+- **Error details** — `DeapiError.detail` lists every field error the API returned, not only the first
 
 <Tip>
-  For full documentation, configuration options, usage examples, and API reference, visit the [GitHub repository](https://github.com/deapi-ai/deapi-python-sdk). Changes are listed in the [changelog](https://github.com/deapi-ai/deapi-python-sdk/blob/main/CHANGELOG.md).
+  For full documentation, configuration options, usage examples, and API reference, visit the [GitHub repository](https://github.com/deapi-ai/deapi-python-sdk). Changes are listed in the [changelog](https://github.com/deapi-ai/deapi-python-sdk/blob/main/CHANGELOG.md); releases with breaking changes list them there.
 </Tip>
 
 ---
@@ -162,11 +164,13 @@ console.log(completion.usage?.cost); // USD charged
 - **Safe auto-retry** — reads retry on 429, 5xx and network errors; job-creating requests are never resent after a timeout or a 5xx, so a job is not charged twice
 - **Model defaults** — parameters you leave out are filled from the model's own card
 - **Browsers** — for apps where each user brings their own key, with `dangerouslyAllowBrowser: true`. Never ship your own key to a browser
-
-Since version 0.2.0, `client.request()` calls endpoints that have no typed method yet, with the same authentication, errors and retries. A `ModelCardCache` passed as `modelCache` lets servers that create a client per user share one model catalogue, fetched once per account. A `429` whose `Retry-After` is longer than `maxRetryAfter` throws `RateLimitError` at once instead of waiting and retrying early, and `postRateLimitRetries` sets how often a POST, PUT, PATCH or DELETE refused with `429` is sent again. `DeapiError.detail` lists every field error the API returned, not only the first. 0.2.0 has breaking changes, listed in its [release notes](https://github.com/deapi-ai/deapi-typescript-sdk/releases/tag/v0.2.0).
+- **Raw requests** — `client.request()` calls endpoints that have no typed method yet, with the same authentication, errors and retries
+- **Shared model cache** — a `ModelCardCache` passed as `modelCache` lets servers that create a client per user share one model catalogue, fetched once per account
+- **Bounded rate-limit waits** — a `429` whose `Retry-After` is longer than `maxRetryAfter` throws `RateLimitError` at once instead of waiting and retrying early; `postRateLimitRetries` sets how often a POST, PUT, PATCH or DELETE refused with `429` is sent again
+- **Error details** — `DeapiError.detail` lists every field error the API returned, not only the first
 
 <Tip>
-  For full documentation, configuration options, runtimes and usage examples, visit the [GitHub repository](https://github.com/deapi-ai/deapi-typescript-sdk).
+  For full documentation, configuration options, runtimes and usage examples, visit the [GitHub repository](https://github.com/deapi-ai/deapi-typescript-sdk). Changes are listed in the [changelog](https://github.com/deapi-ai/deapi-typescript-sdk/blob/main/CHANGELOG.md); releases with breaking changes list them there.
 </Tip>
 
 ---
@@ -206,7 +210,7 @@ For AI assistants and coding tools (Claude, ChatGPT, Cursor, VS Code, Claude Cod
 
 ### Vercel AI SDK
 
-[`@deapi/ai-sdk-provider`](https://www.npmjs.com/package/@deapi/ai-sdk-provider) is a provider for the [Vercel AI SDK](https://ai-sdk.dev): deAPI's [chat models](/openai-compatibility#chat-completions-llms) with streaming, tools, structured output and reasoning, the cost of each call in `providerMetadata`, and image, video, speech, transcription and embedding models. Since version 0.5.0 it also has web search tools, `deapi.tools.webSearch()` and `deapi.tools.webContents()`, for `generateText` and `streamText`, keeps the `reasoning_details` of seed models across turns, and does not retry chat calls that may already have been billed. Web search is in limited availability; accounts without access get a 404.
+[`@deapi/ai-sdk-provider`](https://www.npmjs.com/package/@deapi/ai-sdk-provider) is a provider for the [Vercel AI SDK](https://ai-sdk.dev): deAPI's [chat models](/openai-compatibility#chat-completions-llms) with streaming, tools, structured output and reasoning, the cost of each call in `providerMetadata`, and image, video, speech, transcription and embedding models. It also has web search tools, `deapi.tools.webSearch()` and `deapi.tools.webContents()`, for `generateText` and `streamText`, keeps the `reasoning_details` of seed models across turns, and does not retry chat calls that may already have been billed. Web search is in limited availability; accounts without access get a 404.
 
 ```bash
 npm install @deapi/ai-sdk-provider ai
@@ -214,15 +218,15 @@ npm install @deapi/ai-sdk-provider ai
 
 ### Mastra
 
-[`@deapi/mastra-voice`](https://www.npmjs.com/package/@deapi/mastra-voice) is a voice provider for [Mastra](https://mastra.ai): text-to-speech (Kokoro, Chatterbox, Qwen3 TTS) and speech-to-text (`WhisperLargeV3Ct2`). Since version 0.2.0, `listen()` with `mode: 'sync'` (or `listeningMode: 'sync'` for every call) uses [fast transcription](/api/v2/audio/transcriptions-sync) for short clips, `transcribeSync()` also returns the detected language and price, and `transcribeSyncPrice()` quotes it. The repository includes a voice agent example: fast transcription of the question, an answer from a deAPI chat model, and the spoken reply.
+[`@deapi/mastra-voice`](https://www.npmjs.com/package/@deapi/mastra-voice) is a voice provider for [Mastra](https://mastra.ai): text-to-speech (Kokoro, Chatterbox, Qwen3 TTS) and speech-to-text (`WhisperLargeV3Ct2`). `listen()` with `mode: 'sync'` (or `listeningMode: 'sync'` for every call) uses [fast transcription](/api/v2/audio/transcriptions-sync) for short clips, `transcribeSync()` also returns the detected language and price, and `transcribeSyncPrice()` quotes it. The repository includes a voice agent example: fast transcription of the question, an answer from a deAPI chat model, and the spoken reply.
 
 ### Node-RED
 
-[`@deapi/node-red-deapi`](https://www.npmjs.com/package/@deapi/node-red-deapi) adds a **deAPI** node to [Node-RED](https://nodered.org) for images (including edits and OCR), video, speech, transcription, music and embeddings, with example flows. Since version 0.2.0 it also has [fast transcription](/api/v2/audio/transcriptions-sync) of short clips, chat with deAPI's [chat models](/openai-compatibility#chat-completions-llms), and web search and page contents operations. Web search is in limited availability; accounts without access get a 404.
+[`@deapi/node-red-deapi`](https://www.npmjs.com/package/@deapi/node-red-deapi) adds a **deAPI** node to [Node-RED](https://nodered.org) for images (including edits and OCR), video, speech, transcription, music and embeddings, with example flows. It also has [fast transcription](/api/v2/audio/transcriptions-sync) of short clips, chat with deAPI's [chat models](/openai-compatibility#chat-completions-llms), and web search and page contents operations. Web search is in limited availability; accounts without access get a 404.
 
 ### Hermes Agent
 
-The [deAPI plugin for Hermes Agent](https://github.com/deapi-ai/hermes-plugin-deapi) provides image, video, text-to-speech and speech-to-text backends, and its `deapi-provider` plugin adds deAPI's chat models as a model provider. Since version 0.5.0 the speech-to-text backend can use [fast transcription](/api/v2/audio/transcriptions-sync) for short voice messages (`stt.deapi.sync: true`, off by default), falling back to the regular transcription for anything it does not take, and `web.backend: deapi` makes deAPI the backend for web search and page contents. Web search is in limited availability; accounts without access get a 404.
+The [deAPI plugin for Hermes Agent](https://github.com/deapi-ai/hermes-plugin-deapi) provides image, video, text-to-speech and speech-to-text backends, and its `deapi-provider` plugin adds deAPI's chat models as a model provider. The speech-to-text backend can use [fast transcription](/api/v2/audio/transcriptions-sync) for short voice messages (`stt.deapi.sync: true`, off by default), falling back to the regular transcription for anything it does not take, and `web.backend: deapi` makes deAPI the backend for web search and page contents. Web search is in limited availability; accounts without access get a 404.
 
 ```bash
 hermes plugins install deapi --enable
@@ -232,7 +236,7 @@ If the installer offers an older version or says `deapi` is not in the catalog, 
 
 ### Pi
 
-[`@deapi/pi`](https://www.npmjs.com/package/@deapi/pi) connects [Pi](https://pi.dev) to the [deAPI MCP server](/execution-modes-and-integrations/mcp-server) and adds a skill that picks the right tool for each task. Since version 0.2.0 it also registers deAPI's chat models as the `deapi` model provider (pick one with `/model`), with Pi's thinking levels mapped to `reasoning_effort`, and the skill covers fast transcription and web search.
+[`@deapi/pi`](https://www.npmjs.com/package/@deapi/pi) connects [Pi](https://pi.dev) to the [deAPI MCP server](/execution-modes-and-integrations/mcp-server) and adds a skill that picks the right tool for each task. It also registers deAPI's chat models as the `deapi` model provider (pick one with `/model`), with Pi's thinking levels mapped to `reasoning_effort`, and the skill covers fast transcription and web search.
 
 ```bash
 pi install npm:@deapi/pi
@@ -240,7 +244,7 @@ pi install npm:@deapi/pi
 
 ### Agent skills
 
-[deapi-ai/skills](https://github.com/deapi-ai/skills) are agent skills for Claude Code, Codex, Cursor, Hermes Agent, OpenClaw and other agents that support the [agentskills.io](https://agentskills.io) standard: `deapi` gets media jobs done, and `deapi-api` helps build deAPI into an application, including chat on the OpenAI-compatible API. Since version 2.1.0 the `deapi` script has `transcribe --sync` for short clips and `web search` / `web contents`. Every paid job is quoted first.
+[deapi-ai/skills](https://github.com/deapi-ai/skills) are agent skills for Claude Code, Codex, Cursor, Hermes Agent, OpenClaw and other agents that support the [agentskills.io](https://agentskills.io) standard: `deapi` gets media jobs done, and `deapi-api` helps build deAPI into an application, including chat on the OpenAI-compatible API. The `deapi` script has `transcribe --sync` for short clips and `web search` / `web contents`. Every paid job is quoted first.
 
 ```bash
 npx skills add deapi-ai/skills
