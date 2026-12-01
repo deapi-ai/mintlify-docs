@@ -11382,7 +11382,7 @@
         "job.failed": {
             "post": {
                 "summary": "Job failed",
-                "description": "Terminal event carrying the failure reason. Whether the job was refunded is reported in the payload; consult GET /api/v2/jobs/{job_request} for the authoritative final state.",
+                "description": "Terminal event carrying the failure reason. The refund is booked before this event is sent, so `refunded` and `price` in the payload are final.",
                 "operationId": "webhookJobFailed",
                 "parameters": [
                     {

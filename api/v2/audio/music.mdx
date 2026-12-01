@@ -10,8 +10,16 @@ Generate music tracks from text with control over lyrics, tempo, key, and style.
 </Note>
 
 <Info>
-  On `MiniMaxMusic3_11B_INT8`, `duration` is a maximum, not a target. The song ends on its own when the lyrics run out, so the file can be much shorter than requested, while the price is always for the requested duration. If the lyrics need more time than `duration` allows, the track is cut off at the limit.
+  On `MiniMaxMusic3_11B_INT8`, `duration` is a maximum, not a target. The song ends on its own when the lyrics run out, so the file can be much shorter than requested. If the lyrics need more time than `duration` allows, the track is cut off at the limit.
 </Info>
+
+### Billing by generated length
+
+Music is billed by the length of the audio actually generated, not by the requested `duration`:
+
+- The [price quote](/api/v2/audio/music-price) is for the requested `duration`, and it is the **maximum** you pay. The quoted amount is charged when you submit the job.
+- When the track is shorter than requested, the difference is returned to your balance once the result is stored. Very short tracks are billed at a short minimum length.
+- The final charge is `price` in the job result (`GET /api/v2/jobs/{request_id}`) and in the `job.completed` [webhook](/execution-modes-and-integrations/webhooks).
 
 ## Field values worth knowing
 

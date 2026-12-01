@@ -4,3 +4,7 @@ openapi: "/openapi.json POST /api/v2/audio/music/price"
 ---
 
 Estimate the cost of a text-to-music job before submitting it.
+
+<Note>
+  The quote is for the requested `duration` and is the **maximum** the job can cost. Music is billed by the length actually generated, so a shorter track costs less. The final charge is `price` in the job result and in the `job.completed` webhook. See [Text-to-Music](/api/v2/audio/music#billing-by-generated-length).
+</Note>
