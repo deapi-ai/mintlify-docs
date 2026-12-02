@@ -230,6 +230,26 @@ When a job takes longer, such as the transcription of a long video or any job du
 
 ---
 
+### Build Zaps from an AI tool
+
+You can build Zaps with deAPI from supported AI tools such as ChatGPT and Claude through Zapier. Describe the workflow you want, including what should trigger it and what should happen next. Your assistant can build a Zap that keeps running on Zapier after the chat ends, triggered by an event or a schedule. Zapier handles authentication with each connected app, so your deAPI API key stays in your Zapier connection.
+
+For example:
+
+> When a new audio file lands in my Google Drive folder "Recordings", transcribe it with deAPI and save the transcript as a Google Doc in the folder "Transcripts".
+
+Other workflows that work well when described this way:
+
+- Every morning at 8:00, turn the newest item from an RSS feed into speech with deAPI and save the MP3 to Google Drive.
+- When a row is added to a Google Sheet, generate an image from the prompt in column A with deAPI and upload it to Google Drive.
+- When an image is added to a Google Drive folder, remove its background with deAPI and save the PNG to another folder.
+
+deAPI has no triggers of its own, so name the app or the schedule that starts the Zap. The Zap uses the same actions, models and prices described on this page, and you can open it in the Zap editor later to change it.
+
+See [Zapier's Help Center](https://help.zapier.com) for current availability, plan requirements and setup instructions.
+
+---
+
 ### Use deAPI actions from AI tools and code
 
 The same actions are available outside the Zap editor:
