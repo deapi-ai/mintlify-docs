@@ -113,5 +113,5 @@ Key-related rejections carry a machine-readable `code` field next to `message`:
 | `403` | `ip_not_allowed` | The request came from an address outside the key's IP allowlist. |
 | `403` | `insufficient_permissions` | An API key called an endpoint that requires an ADMIN key, such as the account balance or key management. |
 | `422` | `active_key_limit_reached` | Creating or re-enabling a key over the API would exceed the limit of 100 active keys. |
-| `422` | `insufficient_balance` | The account balance is too low. Top up and retry the same request. |
+| `422` | `insufficient_balance` | The account balance is too low. Top up and retry the same request. If the account's only credit is a locked sign-up bonus, the `message` links to the card verification page that unlocks it. |
 | `429` | `rate_limited` | Too many requests, or too many keys created in a short time. |
