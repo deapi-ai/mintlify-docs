@@ -196,6 +196,8 @@ Generation tools wait for the job to finish and return its outcome in one call:
 
 **Refusals.** A retired model (`410`) is named in the error together with the date it was retired and the model to use instead. A `403` says which case it is: the key's IP allowlist does not include the server, the key needs the ADMIN role, or the account is suspended. The tools leave limits (sizes, durations, ranges) to the API and the model list from `get_available_models`: a value out of range comes back as the API's `422`, with every field it refused.
 
+**Titles and annotations.** Every tool has a title (for example "Generate video", "Price: OCR", "Check balance") and tells the client whether it only reads, changes anything, gives the same answer twice and reaches outside deAPI (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`). Price quotes, `get_balance`, `get_available_models`, `check_job_status` and the account reads are read-only, so a client that honours the hints can run them without asking; tools that run a job are marked as actions that write, since each call is billed. `openWorldHint` is set on `web_search` and on every tool that takes a URL.
+
 ---
 
 ### How to Connect
