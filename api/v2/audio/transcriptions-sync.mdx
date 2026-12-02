@@ -77,6 +77,15 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/sync" \
 
 Billed per second of audio: **0.0004 USD per second** (0.024 USD per minute), with no per-request fee. A 10-second voice note costs 0.004 USD. You are charged only when the call answers `200`. To get a quote first, use [Synchronous Transcription Price Calculation](/api/v2/audio/transcriptions-sync-price).
 
+### Rate limits
+
+| Account | RPM | RPD |
+| --- | --- | --- |
+| Basic | 10 | 200 |
+| Premium | 300 | No daily limit |
+
+The counter is separate from the asynchronous transcription endpoint. Exceeding it returns `429`; see [Limits & Quotas](/limits-and-quotas) for the response headers and how the windows reset.
+
 ### When the call cannot be served
 
 The endpoint never queues. When it cannot transcribe right away it answers `503` and charges nothing. The `code` field says what to do:
