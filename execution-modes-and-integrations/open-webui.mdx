@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI"
-description: "Use deAPI for chat with 13 LLMs, image generation and editing, text-to-speech, speech-to-text and document embeddings in Open WebUI, through the OpenAI-compatible endpoint."
+description: "Use deAPI for chat with 14 LLMs, image generation and editing, text-to-speech, speech-to-text and document embeddings in Open WebUI, through the OpenAI-compatible endpoint."
 ---
 
 [Open WebUI](https://openwebui.com) is a self-hosted chat interface for local and hosted models. Its chat, image, voice and document features can all call any OpenAI-compatible API, so you can point them at deAPI. Use deAPI for chat with its LLMs, or keep your chat model where it is (Ollama, OpenAI or any other connection) and use deAPI for images, speech, transcription and embeddings only.
@@ -30,9 +30,9 @@ Every setting below lives under **Admin Panel → Settings** and uses the same t
 3. Enter the **API Base URL** and **API Key** and save.
 4. Choose a model in the model picker at the top of a new chat, e.g. `qwen3.8-flash`.
 
-Open WebUI fills the picker from `GET /v1/models`, which lists every deAPI model on the gateway: the LLMs and also the image, audio, embedding and video models. Only these 13 work in chat:
+Open WebUI fills the picker from `GET /v1/models`, which lists every deAPI model on the gateway: the LLMs and also the image, audio, embedding and video models. Only these 14 work in chat:
 
-`deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`, `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`, `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro`, `seed-2.1-turbo`
+`deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`, `gemini-3.8-flash`, `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`, `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro`, `seed-2.1-turbo`
 
 To hide the rest, type these names into the connection's **Model IDs** list. Picking a non-chat model such as `Flux1schnell` for a chat answers `404 model_not_found` with `is not a chat model`.
 
