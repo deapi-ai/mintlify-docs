@@ -150,6 +150,7 @@ The table below shows which **task types** deAPI supports. To see which models a
 | Audio-to-Text | `audio2text` | Transcribe audio by URL into text — subtitles, notes, search, accessibility. |
 | Video File-to-Text | `video_file2text` | Transcribe an uploaded video file into text. |
 | Audio File-to-Text | `audio_file2text` | Transcribe an uploaded audio file into text. |
+| Fast Transcription | `audio_sync2text` | Transcribe a short audio clip and get the transcript in the same response. |
 | Image-to-Text (OCR) | `img2txt` | Extract text and meaning from images — OCR, descriptions, accessibility. |
 | Text-to-Video | `txt2video` | Generate short AI video clips from a text prompt. |
 | Image-to-Video | `img2video` | Animate a still image or generate video from image, video, and audio references on supported models. |
@@ -168,7 +169,7 @@ The table below shows which **task types** deAPI supports. To see which models a
 </Note>
 
 <Note>
-  **Synchronous transcription is not in the list.** [POST /api/v2/audio/transcriptions/sync](/api/v2/audio/transcriptions-sync) runs on `FluidSpeechPro`, which the models endpoint does not return. Use the slug exactly as written.
+  **Fast transcription has its own type and endpoint.** Models with `audio_sync2text` (today `FluidSpeechPro`) run on [POST /api/v2/audio/transcriptions/sync](/api/v2/audio/transcriptions-sync); the asynchronous transcription models do not work there, and `FluidSpeechPro` does not work on the asynchronous endpoint.
 </Note>
 
 <Warning>
@@ -182,6 +183,7 @@ The table below shows which **task types** deAPI supports. To see which models a
   | `video_file2desc` | `POST /api/v2/videos/descriptions` | — |
   | `audio_file2text` | `POST /api/v2/audio/transcriptions` | `POST /api/v1/client/audiofile2txt` |
   | `video_file2text` | `POST /api/v2/audio/transcriptions` | `POST /api/v1/client/videofile2txt` |
+  | `audio_sync2text` | `POST /api/v2/audio/transcriptions/sync` | — |
   | `txt2audio` | `POST /api/v2/audio/speech` | `POST /api/v1/client/txt2audio` |
   | `audio2video` | `POST /api/v2/videos/audio-syncs` | `POST /api/v1/client/aud2video` |
   | `vid-upscale` | `POST /api/v2/videos/upscales` | `POST /api/v1/client/vid-upscale` |

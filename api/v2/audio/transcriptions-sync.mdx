@@ -11,7 +11,7 @@ Upload a short audio clip and get the transcript back in the response body, typi
 </Info>
 
 <Note>
-  **The model is `FluidSpeechPro`.** Synchronous models are not listed by [GET /api/v2/models](/api/v2/utilities/models), so use the slug exactly as written here. A model built for the asynchronous endpoint, such as `WhisperLargeV3Ct2`, is rejected with `422`.
+  **The model is `FluidSpeechPro`.** [GET /api/v2/models](/api/v2/utilities/models) lists it with the inference type `audio_sync2text`. A model built for the asynchronous endpoint, such as `WhisperLargeV3Ct2`, is rejected with `422`.
 </Note>
 
 ### Sync or async
