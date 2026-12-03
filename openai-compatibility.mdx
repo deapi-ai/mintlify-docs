@@ -1,6 +1,6 @@
 ---
 title: "OpenAI Compatibility"
-description: "Point the official OpenAI SDK at deAPI — chat completions with 13 LLMs, plus images, audio, embeddings and video, with the request and response shapes you already know."
+description: "Point the official OpenAI SDK at deAPI — chat completions with 14 LLMs, plus images, audio, embeddings and video, with the request and response shapes you already know."
 ---
 
 deAPI exposes an OpenAI-compatible `/v1/*` API. Point the official OpenAI SDK (Python, Node, or plain cURL) at our base URL, use your deAPI token as the API key, and call our models — LLMs for chat, plus image, audio, embedding and video models — with the request and response shapes you already know.
@@ -195,7 +195,7 @@ Catalog reads are cached for 5 minutes, so a model added or removed on the deAPI
 | `context_length` | Maximum context window, in tokens |
 | `architecture.input_modalities` | `["text"]` or `["text", "image"]`. Only models with `image` accept `image_url` parts |
 | `top_provider.max_completion_tokens` | Largest `max_tokens` / `max_completion_tokens` the model accepts |
-| `supported_parameters` | The request fields this model accepts. Any other optional field from the list in [Request fields](#request-fields) is rejected with `400 unsupported_parameter` |
+| `supported_parameters` | The request fields that work on this model with the other fields at their defaults. `tool_choice` is listed only where `"required"` or a named function works, and `stop` only where it works with reasoning on (the default). Any other optional field from the list in [Request fields](#request-fields) is rejected with `400 unsupported_parameter` |
 | `pricing` | USD **per token**, as decimal strings: `prompt`, `completion`, `input_cache_read`, and `input_cache_write` where the model bills it. Multiply by 1,000,000 for the price per 1M tokens |
 
 To list only the chat models, keep the entries that have a `context_length`. Image, audio, embedding and video models do not have it.
@@ -383,6 +383,7 @@ Prices are in USD per **1M tokens**, read from `pricing` in `GET /v1/models` on 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `deepseek-v4.1-flash` | 1,000,000 | 393,216 | text + image | $0.315 | $1.26 | $0.0063 | ✓ | ✓ |
 | `deepseek-v4.1-flash:economy` | 1,048,576 | 393,216 | text + image | $0.252 | $1.008 | $0.00525 | ✓ | ✓ |
+| `gemini-3.8-flash` | 1,048,576 | 65,536 | text + image | $0.7875 | $3.9375 | $0.07875 | ✓ | ✓ |
 | `glm-5.3` | 1,000,000 | 131,072 | text | $1.47 | $4.62 | $0.294 | — | — |
 | `glm-5.3-flash` | 1,048,576 | 131,072 | text + image | $0.1575 | $0.525 | $0.0315 | ✓ | ✓ |
 | `gpt-6-luna` | 1,050,000 | 128,000 | text + image | $0.105 | $0.525 | $0.0105 | ✓ | — |
@@ -397,11 +398,11 @@ Prices are in USD per **1M tokens**, read from `pricing` in `GET /v1/models` on 
 
 - `gpt-6-luna` also bills cache writes, at $0.13125 per 1M tokens (`pricing.input_cache_write`).
 - `deepseek-v4.1-flash:economy` is the same model as `deepseek-v4.1-flash` at a 20% lower price. It is a separate model ID, so pass the whole string, `:economy` included.
-- `json_schema` means the model lists `structured_outputs`, and `stop` means it lists `stop`, in `supported_parameters`. `glm-5.3` takes neither: it accepts `response_format: {"type": "json_object"}` but answers `400` to `json_schema` and to `stop`. `gpt-6-luna` answers `400` to `stop`.
+- `json_schema` means the model lists `structured_outputs`, and `stop` ✓ means it lists `stop`, in `supported_parameters`. Models marked ✓ (reasoning off) do not list `stop`, because reasoning is on by default. `glm-5.3` takes neither: it accepts `response_format: {"type": "json_object"}` but answers `400` to `json_schema` and to `stop`. `gpt-6-luna` answers `400` to `stop`.
 - **✓ (reasoning off)**: on `hy3`, `kimi-k3` and the four `seed` models, `stop` works only together with `reasoning_effort: "none"`. With reasoning on, it answers `400 unsupported_parameter` (`'stop' is not supported with this model while reasoning is on. Set 'reasoning_effort' to 'none' to use 'stop'.`).
 - **Context** is the maximum context window (`context_length`). **Max output** is the largest `max_tokens` / `max_completion_tokens` the model accepts (`top_provider.max_completion_tokens`), and it includes reasoning tokens. `kimi-k3`, for example, takes up to 1,000,000 tokens of context and up to 131,072 output tokens per request.
 - `reasoning_effort`: most models accept all values (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`). `glm-5.3` accepts only `low`, `high` and `max`, and `gpt-6-luna` accepts every value except `minimal`. An unsupported value returns `400 unsupported_value` listing the supported ones. `none` and `minimal` do not turn reasoning off on every model. See [Reasoning](#reasoning).
-- All 13 models support `tools` with `tool_choice: "auto"` and `response_format`. `tool_choice: "required"` and a named function work only on some models, see [Tool calling](#tool-calling).
+- All 14 models support `tools` with `tool_choice: "auto"` and `response_format`. `tool_choice: "required"` and a named function work only on some models, see [Tool calling](#tool-calling).
 - LLMs are served only through this gateway. They are not in the native catalog at `GET /api/v2/models`, and the native API has no chat endpoint.
 
 ### Request fields
@@ -416,13 +417,13 @@ Prices are in USD per **1M tokens**, read from `pricing` in `GET /v1/models` on 
 | `stop` | Only on models that list it, see the table above. On `hy3`, `kimi-k3` and the `seed` models only with `reasoning_effort: "none"` |
 | `tools`, `tool_choice`, `parallel_tool_calls` | Function calling, see [Tool calling](#tool-calling). `tool_choice: "required"` and a named function only on some models |
 | `response_format` | `json_object` on every model. `json_schema` on models that list `structured_outputs` |
-| `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Any other value → `400 invalid_value`. `glm-5.3` accepts only `low`, `high` and `max`; `gpt-6-luna` accepts all but `minimal`; a value the model does not support → `400 unsupported_value`. See [Reasoning](#reasoning) |
+| `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Any other value → `400 invalid_value`. `glm-5.3` accepts only `low`, `high` and `max`; `gpt-6-luna` accepts all but `minimal`; `gemini-3.8-flash` accepts all but `none`; a value the model does not support → `400 unsupported_value`. See [Reasoning](#reasoning) |
 | `stream`, `stream_options.include_usage` | Server-sent events, see [Streaming](#streaming) |
 | `n` | Only `1`. Anything else → `400 unsupported_parameter` (`Only n=1 is supported.`) |
 | `logprobs`, `top_logprobs` | Rejected with `400 unsupported_parameter` (`'logprobs' is not supported.`) |
 | `seed`, `user`, `metadata`, `store`, `service_tier` | Accepted without an error. Nothing in the response confirms they have any effect, so don't rely on them |
 
-A field from this table that the model does not list in `supported_parameters` is rejected, not dropped. For example, `stop` on `gpt-6-luna` answers `400` `unsupported_parameter` with `'stop' is not supported with this model.`
+A field from this table that the model does not list in `supported_parameters` is rejected, not dropped. Two exceptions: `tool_choice: "auto"` or `"none"` works on every model that takes `tools`, and `stop` works with `reasoning_effort: "none"` on the models marked ✓ (reasoning off). For example, `stop` on `gpt-6-luna` answers `400` `unsupported_parameter` with `'stop' is not supported with this model.`
 
 ### Streaming
 
@@ -490,11 +491,11 @@ print(r.choices[0].message.content)              # "The weather in Warsaw is cur
 
 | `tool_choice` | Models |
 | --- | --- |
-| `"auto"` (default), `"none"` | All 13 |
-| `"required"` | `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-6-luna`, `kimi-k3`, `seed-2.0-lite`, `seed-2.0-pro` |
-| A named function (`{"type": "function", "function": {"name": "…"}}`) | The same six, plus `hy3` |
+| `"auto"` (default), `"none"` | All 14 |
+| `"required"` | `deepseek-v4.1-flash`, `gemini-3.8-flash`, `glm-5.3-flash`, `gpt-6-luna`, `kimi-k3`, `seed-2.0-lite`, `seed-2.0-pro` |
+| A named function (`{"type": "function", "function": {"name": "…"}}`) | The same seven |
 
-On the other models, `"required"` and a named function answer `400 unsupported_parameter` (`The model does not support 'tool_choice' as requested.`). On `glm-5.3-flash` they need reasoning on: combined with `reasoning_effort: "none"` they answer `400`.
+On the other models, `"required"` and a named function answer `400 unsupported_parameter` (`The model does not support 'tool_choice' as requested.`). On `glm-5.3-flash` they need reasoning on: combined with `reasoning_effort: "none"` (or with `stop`) they answer `400 unsupported_parameter`, `Unsupported combination: … cannot be used together with this model. Each of them works on its own.`
 
 ### Structured outputs
 
@@ -556,7 +557,7 @@ Most of these models think before they answer. The thinking comes back in `messa
 
 | Value | Effect |
 | --- | --- |
-| `none` | Reasoning off, on every model except `glm-5.3` and `glm-5.3-flash` (see below) |
+| `none` | Reasoning off, on every model except `glm-5.3` and `gemini-3.8-flash` (which reject it) and `glm-5.3-flash` (see below) |
 | `minimal` | Reasoning off on `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro` and `seed-2.1-turbo`. On the other models, a low level of reasoning |
 | `low`, `medium`, `high`, `xhigh` | More room to reason at each step up. `low` is a good default for short, simple tasks |
 | `max` | The most reasoning the model offers |
@@ -574,6 +575,8 @@ Most models accept all of these values. Any other value answers `400 invalid_val
 </Note>
 
 **Multi-turn conversations on `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`.** These three models also return `reasoning_details` on the assistant message, and in the deltas when streaming (`seed-2.0-mini` does not return it). When you continue the conversation, we recommend sending the assistant message back with `reasoning_details` unchanged so the model can continue its reasoning. It is not required: a turn without it still succeeds.
+
+**Multi-turn tool use on `gemini-3.8-flash`.** It returns `reasoning_details` too (the model's thought signatures). Send the assistant message back with it unchanged; if a tool call comes back without it, deAPI fills in a placeholder, so the turn still works. The model returns at most one tool call per turn and makes the next one in the following round.
 
 ### Usage and cost
 
@@ -1532,6 +1535,13 @@ deAPI also runs models with no OpenAI counterpart at all — image and video ups
 ---
 
 ## Recent changes
+
+### Changed — chat completions (December 2026)
+
+- **`gemini-3.8-flash`** is available: 1,048,576 tokens of context, up to 65,536 output tokens, image input, `tool_choice: "required"` and named functions, `json_schema`, `stop`, and `reasoning_effort` from `minimal` to `max` (no `none`). With it there are 14 LLMs.
+- **`supported_parameters`** in `GET /v1/models` lists only what works on a default request: `tool_choice` only on models where `"required"` or a named function works, and `stop` only on models where it works with reasoning on. Requests are validated as before.
+- **`hy3`** no longer accepts a named function in `tool_choice`; it answers `400 unsupported_parameter`, as with `"required"`. `"auto"` works as before.
+- **A combination no model route can serve** (on `glm-5.3-flash`: `reasoning_effort: "none"` or `stop` together with a forced tool call) answers `400 unsupported_parameter` naming the combination.
 
 ### Changed — chat completions documentation (November 2026)
 

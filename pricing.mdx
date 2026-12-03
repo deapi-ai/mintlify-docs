@@ -38,7 +38,7 @@ Example pricing is shown below for reference; exact, up-to-date rates are always
 | Chat completions (LLMs) | input \+ output tokens | from 0.105 USD per 1M input and 0.42 USD per 1M output tokens (`seed-2.0-mini`) | `POST https://oai.deapi.ai/v1/chat/completions` |
 
 <Note>
-  **LLMs have no `/price` endpoint.** Their per-token prices are in `pricing` on each LLM entry of `GET https://oai.deapi.ai/v1/models` (USD per token, so multiply by 1,000,000 for the price per 1M tokens), and every chat response reports what it cost in `usage.cost` and the `X-DeAPI-Cost` header. Reasoning tokens are billed as output tokens. All 13 models and their prices: [Chat completions](/openai-compatibility#chat-completions-llms).
+  **LLMs have no `/price` endpoint.** Their per-token prices are in `pricing` on each LLM entry of `GET https://oai.deapi.ai/v1/models` (USD per token, so multiply by 1,000,000 for the price per 1M tokens), and every chat response reports what it cost in `usage.cost` and the `X-DeAPI-Cost` header. Reasoning tokens are billed as output tokens. All 14 models and their prices: [Chat completions](/openai-compatibility#chat-completions-llms).
 </Note>
 
 ---

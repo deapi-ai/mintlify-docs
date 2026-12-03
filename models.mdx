@@ -71,14 +71,14 @@ See the full endpoint spec → [Model Selection](/api/v2/utilities/models)
 
 ## LLMs (chat models)
 
-deAPI also runs **13 large language models** for chat: `deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`, `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`, `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro` and `seed-2.1-turbo`.
+deAPI also runs **14 large language models** for chat: `deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`, `gemini-3.8-flash`, `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`, `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro` and `seed-2.1-turbo`.
 
 They work differently from the rest of the catalogue:
 
 - **They are served only through the OpenAI-compatible API**, at `POST https://oai.deapi.ai/v1/chat/completions`, with the same API key. The native API has no chat endpoint.
 - **They are not in the native catalogue.** `GET /api/v2/models` does not list them. Get them from `GET https://oai.deapi.ai/v1/models`, where each LLM entry has `context_length`, input modalities, `supported_parameters` and per-token `pricing`.
 - **They are priced per token**, not through a `/price` endpoint. Every response reports its own cost in `usage.cost`.
-- Streaming, tool calling, structured outputs (JSON Schema on 12 of the 13), image input (on 11 of the 13) and `reasoning_effort` are supported.
+- Streaming, tool calling, structured outputs (JSON Schema on 13 of the 14), image input (on 12 of the 14) and `reasoning_effort` are supported.
 
 ```bash
 curl -s https://oai.deapi.ai/v1/chat/completions \
