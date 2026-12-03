@@ -151,6 +151,10 @@ Returned when request validation fails. `errors` is an object keyed by field nam
 
 **Solution:** Iterate the keys of the `errors` object to identify which fields failed and correct them. Many limits are model-specific — read `info.limits` from the [Model Selection](/api/v2/utilities/models) endpoint for the model you are calling.
 
+<Note>
+  A `422` with `code: insufficient_balance` is not a validation error: the account cannot pay for the request. Top up in [Dashboard → Billing](https://app.deapi.ai/billing) and retry. If the account's only credit is a sign-up bonus that is still locked, the `message` links to the card verification page (`https://app.deapi.ai/billing/verify-card`). Verifying a card unlocks the bonus and charges nothing.
+</Note>
+
 ---
 
 ### 429 Too Many Requests

@@ -17,15 +17,27 @@ Simply sign up or log in, then navigate to your Dashboard → Settings → API K
 
 #### 3. **Do I need to fund my account before using the API?**
 
-**No.** Upon registration, you receive a **\$5 bonus** to get started immediately with Basic rate limits. You do not need to make a payment to start testing. Once you make **any payment** (top-up), your account automatically upgrades to **Premium**. If you top up within 30 days of creating your account, your remaining bonus balance carries over after the upgrade. Otherwise the bonus expires (see the next question). See [Limits & Quotas](/limits-and-quotas) for the RPM and daily request limits configured for each endpoint and model.
+**No, but you need to verify a payment card.** New accounts get a **\$5 bonus** that stays locked until you verify a card in the dashboard (**Billing → Add card**). Verification runs through Stripe with 3D Secure and **nothing is charged**. Your first top-up unlocks the bonus as well. Once it is unlocked you can test with Basic rate limits, without making a payment.
+
+- **One bonus per card.** A card that already unlocked a bonus on another account can still be saved and used for top-ups, but it does not unlock a second bonus.
+- **Prepaid, virtual and wallet cards do not unlock the bonus.** They can be saved and used for top-ups.
+- **The card must pass 3D Secure.** If your card cannot complete it, your first top-up unlocks the bonus instead.
+- **Three verification attempts per account in 24 hours.** If your bank declines the card, check that online and international payments are enabled in your banking app.
+- **While the bonus is locked, it cannot be spent.** If it is your only credit, API requests return `422` with `code: insufficient_balance`, and the `message` links to the card verification page.
+
+This applies to accounts created on or after December 3, 2026. Accounts created earlier received the bonus at registration and need no card.
+
+Once you make **any payment** (top-up), your account automatically upgrades to **Premium**. If you top up within 30 days of unlocking the bonus, your remaining bonus balance carries over after the upgrade. Otherwise the bonus expires (see the next question). See [Limits & Quotas](/limits-and-quotas) for the RPM and daily request limits configured for each endpoint and model.
 
 ---
 
 #### 4. **Does the \$5 sign-up bonus expire?**
 
-**Yes, unless you top up.** The bonus is valid for **30 days from the date the account was created** (not from email verification). Any credit purchase within those 30 days keeps whatever is left of the bonus on your account, with no further expiry. If you make no purchase in that window, the unused bonus is removed when the 30 days end. If your balance was only bonus credit, it drops to \$0. A purchase made after the window has closed does not bring an expired bonus back.
+**Yes, unless you top up.** The bonus is valid for **30 days from the day it is unlocked** (see the previous question). A bonus that is still locked does not expire. Any credit purchase within those 30 days keeps whatever is left of the bonus on your account, with no further expiry, and a bonus unlocked by a top-up does not expire either. If you make no purchase in that window, the unused bonus is removed when the 30 days end. If your balance was only bonus credit, it drops to \$0. A purchase made after the window has closed does not bring an expired bonus back.
 
 **Purchased credits do not expire** while your account remains active and in good standing.
+
+**Accounts created before December 3, 2026:** the bonus was available from registration, so the 30 days count from the date the account was created (not from email verification).
 
 **Accounts created before November 5, 2026:** the 30-day window started on November 5, 2026 and ends on **December 5, 2026**. If you already bought credits before November 5, 2026, your bonus is safe and will not expire.
 
