@@ -415,7 +415,7 @@ Prices are in USD per **1M tokens**, read from `pricing` in `GET /v1/models` on 
 | `temperature` | 0–2. Outside that range → `400 invalid_value` |
 | `top_p`, `presence_penalty`, `frequency_penalty` | Standard |
 | `stop` | Only on models that list it, see the table above. On `hy3`, `kimi-k3` and the `seed` models only with `reasoning_effort: "none"` |
-| `tools`, `tool_choice`, `parallel_tool_calls` | Function calling, see [Tool calling](#tool-calling). `tool_choice: "required"` and a named function only on some models |
+| `tools`, `tool_choice`, `parallel_tool_calls` | Function calling, see [Tool calling](#tool-calling). `tool_choice: "required"` and a named function only on some models. `gemini-3.8-flash` returns at most one tool call per turn and makes the next one in the following round |
 | `response_format` | `json_object` on every model. `json_schema` on models that list `structured_outputs` |
 | `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Any other value → `400 invalid_value`. `glm-5.3` accepts only `low`, `high` and `max`; `gpt-6-luna` accepts all but `minimal`; `gemini-3.8-flash` accepts all but `none`; a value the model does not support → `400 unsupported_value`. See [Reasoning](#reasoning) |
 | `stream`, `stream_options.include_usage` | Server-sent events, see [Streaming](#streaming) |
