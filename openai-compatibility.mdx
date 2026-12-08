@@ -244,7 +244,7 @@ To list only the chat models, keep the entries that have a `context_length`. Ima
 For the full native catalog with capabilities, limits, defaults and LoRAs, use the [Model Selection endpoint](/api/v2/utilities/models) or the [Models guide](/models).
 
 <Warning>
-  **Partner models are native-only.** deAPI's catalog includes hosted partner models whose IDs look like the ones you already type — `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2.5`, `nano-banana-2`, `nano-banana-2.1`, and the video model `seedance-2.5`. **None of them is routable through this gateway.** They are absent from `GET /v1/models` and every call naming one answers `404 model_not_found`, on `/v1/models/{model}` and on POST alike.
+  **Partner models are native-only.** deAPI's catalog includes hosted partner models whose IDs look like the ones you already type — `gpt-image-2`, `gpt-image-2.5`, `gpt-image-2.6`, `nano-banana-2`, `nano-banana-2.1`, and the video model `seedance-2.5`. **None of them is routable through this gateway.** They are absent from `GET /v1/models` and every call naming one answers `404 model_not_found`, on `/v1/models/{model}` and on POST alike.
 
   This trips people up in exactly one way: `gpt-image-2` is a real deAPI model *and* the natural thing to send to an OpenAI-shaped endpoint, so the `404` reads like an outage rather than a routing rule. Reach partner models through the [native API](/api/v2/overview); they are billed differently from the network models, which is the reason they are not folded in here.
 </Warning>
@@ -415,7 +415,7 @@ Prices are in USD per **1M tokens**, read from `pricing` in `GET /v1/models` on 
 | `temperature` | 0–2. Outside that range → `400 invalid_value` |
 | `top_p`, `presence_penalty`, `frequency_penalty` | Standard |
 | `stop` | Only on models that list it, see the table above. On `hy3`, `kimi-k3` and the `seed` models only with `reasoning_effort: "none"` |
-| `tools`, `tool_choice`, `parallel_tool_calls` | Function calling, see [Tool calling](#tool-calling). `tool_choice: "required"` and a named function only on some models. `gemini-3.8-flash` returns at most one tool call per turn and makes the next one in the following round |
+| `tools`, `tool_choice`, `parallel_tool_calls` | Function calling, see [Tool calling](#tool-calling). `tool_choice: "required"` and a named function only on some models |
 | `response_format` | `json_object` on every model. `json_schema` on models that list `structured_outputs` |
 | `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Any other value → `400 invalid_value`. `glm-5.3` accepts only `low`, `high` and `max`; `gpt-6-luna` accepts all but `minimal`; `gemini-3.8-flash` accepts all but `none`; a value the model does not support → `400 unsupported_value`. See [Reasoning](#reasoning) |
 | `stream`, `stream_options.include_usage` | Server-sent events, see [Streaming](#streaming) |
@@ -1536,6 +1536,10 @@ deAPI also runs models with no OpenAI counterpart at all — image and video ups
 
 ## Recent changes
 
+### Changed — `gemini-3.8-flash` parallel tool calls (December 2026)
+
+- **`gemini-3.8-flash`** can return several tool calls in one turn, like the other models. Until now it returned at most one per turn and made the next call in the following round.
+
 ### Changed — chat completions (December 2026)
 
 - **`supported_parameters`** in `GET /v1/models` lists only what works on a default request: `tool_choice` only on models where `"required"` or a named function works, and `stop` only on models where it works with reasoning on. Requests are validated as before.
@@ -1612,7 +1616,7 @@ The reason for the whole move is in [Supported endpoints](#supported-endpoints):
 ### Changed — may affect existing integrations
 
 - **`Ltxv_13B_0_9_8_Distilled_FP8` accepts `input_reference`.** Image-to-video is not limited to the `Ltx2_*` and `MiniMaxH3_*` families; all three video models take a first frame.
-- **Partner models (`gpt-image-1.5`, `gpt-image-2`, `nano-banana-2`) are not routable here.** They are in the native catalog and answer `404 model_not_found` on this gateway.
+- **Partner models (`gpt-image-2`, `gpt-image-2.6`, `nano-banana-2`) are not routable here.** They are in the native catalog and answer `404 model_not_found` on this gateway.
 - **`upstream_validation_error` was renamed to `invalid_value`** — a code from OpenAI's own vocabulary rather than one of ours.
 - **`timestamp_granularities=["word"]` on a segment-only model now returns `400`.** It used to return `200` with word timings interpolated evenly across each segment; those numbers looked like measurements and were not.
 - **`Ltx2_3_22B_Dist_INT8` no longer advertises `2` seconds.** The backend requires at least 49 frames and 2 s is 48, so that value always failed; `3` and `5` stand in its place.
