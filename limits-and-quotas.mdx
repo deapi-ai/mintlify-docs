@@ -73,8 +73,8 @@ Basic accounts have conservative limits designed for testing and evaluation. For
 | `/api/v2/audio/transcriptions` | `WhisperLargeV3Ct2` | 1 | 10 |
 | `/api/v2/audio/transcriptions/sync` | `FluidSpeechPro` | 10 | 200 |
 | `/api/v2/embeddings` | `Bge_M3_FP16` | 10 | 500 |
-| `/api/v2/images/generations` | `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2.5`, `nano-banana-2`, `nano-banana-2.1` | Read response headers | Read response headers |
-| `/api/v2/images/edits` | `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2.5`, `nano-banana-2.1` | Read response headers | Read response headers |
+| `/api/v2/images/generations` | `gpt-image-2`, `gpt-image-2.5`, `gpt-image-2.6`, `nano-banana-2`, `nano-banana-2.1` | Read response headers | Read response headers |
+| `/api/v2/images/edits` | `gpt-image-2`, `gpt-image-2.5`, `gpt-image-2.6`, `nano-banana-2.1` | Read response headers | Read response headers |
 | `/api/v2/images/ocr` | `LightOnOcr_3_4B_Q8` | 5 | 50 |
 | `/api/v2/videos/generations`, `/api/v2/videos/animations` | `seedance-2.5` | Read response headers | Read response headers |
 | `/api/v2/videos/descriptions` | `Marlin_2B` | 1 | 10 |
@@ -147,8 +147,6 @@ Partner model limits may change.
 
 | Model | Endpoint | RPM | RPD |
 | --- | --- | --- | --- |
-| `gpt-image-1.5` | `/api/v2/images/generations` | 20 | 500 |
-| `gpt-image-1.5` | `/api/v2/images/edits` | 20 | 500 |
 | `gpt-image-2` | `/api/v2/images/generations` | 17 | 500 |
 | `gpt-image-2` | `/api/v2/images/edits` | 17 | 500 |
 | `gpt-image-2.5` | `/api/v2/images/generations` | 11 | 500 |
