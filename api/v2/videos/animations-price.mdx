@@ -5,6 +5,8 @@ openapi: "/openapi.json POST /api/v2/videos/animations/price"
 
 Estimate the cost of a video animation (image-to-video) job before submitting it.
 
+`seed` is not needed for a quote; the generation request itself requires it.
+
 ## Reference inputs
 
 Send counts matching the planned [Video Animation](/api/v2/videos/animations) request. A quote does not require file uploads.

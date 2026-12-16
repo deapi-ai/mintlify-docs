@@ -6696,7 +6696,7 @@
                                 "minimum": 0.1
                             },
                             "platform": {
-                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `source_url` or `source_file` it is rejected, because the platform is taken from the source itself. Some models price per platform, and TikTok and Instagram are priced from a length-band card, so a duration-only quote that omits this is priced at the model base rate and can come in under the amount charged. Pass the platform you will actually submit.",
+                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `source_url` or `source_file` it is rejected, because the platform is taken from the source itself. Some models price per platform, and TikTok and Instagram are priced from a length-band card, so a duration-only quote that omits this is priced at the model base rate and can come in under the amount charged. Pass the platform you will actually submit. Use `twitter` for X (x.com) links; `x` is not accepted.",
                                 "type": [
                                     "string",
                                     "null"
@@ -6981,7 +6981,7 @@
                                 "minimum": 0.1
                             },
                             "platform": {
-                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `video_url` or `video_file` it is rejected. It changes the price: `tiktok` and `instagram` are quoted on the fixed length card (and capped at 10 minutes), every other value on machine time, and `platform` also decides whether `include_metadata` carries its surcharge — only platform sources can return metadata. A duration-only quote that omits it is priced as an upload, so for a URL job it can come in under the amount actually charged.",
+                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `video_url` or `video_file` it is rejected. It changes the price: `tiktok` and `instagram` are quoted on the fixed length card (and capped at 10 minutes), every other value on machine time, and `platform` also decides whether `include_metadata` carries its surcharge — only platform sources can return metadata. A duration-only quote that omits it is priced as an upload, so for a URL job it can come in under the amount actually charged. Use `twitter` for X (x.com) links; `x` is not accepted.",
                                 "type": [
                                     "string",
                                     "null"

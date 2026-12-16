@@ -30,7 +30,7 @@ curl -X POST "https://api.deapi.ai/api/v2/audio/transcriptions/price" \
   }'
 ```
 
-Without `platform`, the quote uses the model base rate with no duration-band rounding.
+Without `platform`, the quote uses the model base rate with no duration-band rounding. Use `twitter` for X (x.com) links; `x` is not accepted.
 
 <Warning>
   **TikTok and Instagram cannot be quoted from a URL.** A `source_url` from either platform is rejected with `422`. Quote them with `duration_seconds` and `platform: "tiktok"` or `platform: "instagram"` — both return the same price for the same length.
