@@ -140,7 +140,7 @@ A failed job is normally refunded — `refunded: true` and `price.amount: 0`. No
 
 - [Video Description](/api/v2/videos/descriptions) (`Marlin_2B`) uses the same card for TikTok and Instagram, scaled by the preset: ×0.75 for `fast`, ×1 for `balanced`, ×1.5 for `detail`. It accepts TikTok and Instagram videos up to 10 minutes, so the _over 10 min_ band does not apply there.
 
-Every other source — YouTube, X, Twitch, Kick, uploaded files — is billed by duration.
+Every other source — YouTube, X (`platform: "twitter"`), Twitch, Kick, uploaded files — is billed by duration.
 
 **Segment timestamps are free.** `include_ts: true` with the default `ts_level: "segment"` costs the same as a plain transcription. On `WhisperLargeV3Ct2` only word-level timestamps (`ts_level: "word"`) and speaker diarization (`diarize: true`) add **+50%** to the transcription price — diarization carries that surcharge at any granularity, `segment` included.
 
