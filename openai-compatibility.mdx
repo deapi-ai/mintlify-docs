@@ -244,11 +244,9 @@ To list only the chat models, keep the entries that have a `context_length`. Ima
 
 For the full native catalog with capabilities, limits, defaults and LoRAs, use the [Model Selection endpoint](/api/v2/utilities/models) or the [Models guide](/models).
 
-<Warning>
-  **Partner models are native-only.** deAPI's catalog includes hosted partner models whose IDs look like the ones you already type — `gpt-image-2`, `gpt-image-2.5`, `gpt-image-2.6`, `nano-banana-2`, `nano-banana-2.1`, and the video model `seedance-2.5`. **None of them is routable through this gateway.** They are absent from `GET /v1/models` and every call naming one answers `404 model_not_found`, on `/v1/models/{model}` and on POST alike.
-
-  This trips people up in exactly one way: `gpt-image-2` is a real deAPI model *and* the natural thing to send to an OpenAI-shaped endpoint, so the `404` reads like an outage rather than a routing rule. Reach partner models through the [native API](/api/v2/overview); they are billed differently from the network models, which is the reason they are not folded in here.
-</Warning>
+<Info>
+  **Partner models are served here too.** deAPI's hosted partner models — `gpt-image-2`, `gpt-image-2.5`, `gpt-image-2.6`, `nano-banana-2`, `nano-banana-2.1` and the video model `seedance-2.5` — are listed by `GET /v1/models` and called by name like any other model. Their `pricing` entry carries `"is_estimated": true`: they are billed differently from the network models, with the charge settled after the job — see [Partner (external) model pricing](/pricing#partner-external-model-pricing). Partner models require Premium.
+</Info>
 
 ### When a model name is refused
 
@@ -256,7 +254,7 @@ A name your account cannot use fails in one of three ways, and the code says whi
 
 | Outcome | Answer | What it means |
 | --- | --- | --- |
-| The gateway does not know the name at all | `404 model_not_found` | A typo, an OpenAI alias, or a native-only model such as a partner model |
+| The gateway does not know the name at all | `404 model_not_found` | A typo, an OpenAI alias, or a model outside your account's catalog |
 | It knows the name, but not on this endpoint | `400 model_wrong_endpoint` | The message names the endpoint type it does serve, e.g. `endpoint_type=video_generation` |
 | It knows the name and the endpoint, but does not run it for your account | `400 invalid_value` | `message` carries the reason |
 
