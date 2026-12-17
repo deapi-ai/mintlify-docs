@@ -16,6 +16,8 @@ Animate a still image or generate a video from reference images, videos, and aud
 
 Check `info.features.supports_image_refs`, `supports_video_refs`, and `supports_audio_refs` separately. Support for one reference type does not imply support for the others.
 
+**Seedance rejects photos of real people.** On `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` and `seedance-2.5-flash`, a `first_frame_image` in which a realistic person is clearly visible is accepted at submit time, but the job ends with `status: "error"`, `error_reason: "INPUT_REAL_PERSON"` and `retryable: false`, and nothing is charged.
+
 ## Reference order & prompt labels
 
 Send reference files as ordered multipart arrays. Explicit indices must start at `0` with no gaps, for example `ref_images[0]`, `ref_images[1]`.

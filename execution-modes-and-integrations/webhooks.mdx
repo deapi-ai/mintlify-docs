@@ -194,6 +194,7 @@ All webhook requests include these headers:
     | `SOURCE_UNPROCESSABLE` | Fetched, but the media is unusable (e.g. no audio track) |
     | `SOURCE_DOWNLOAD_FAILED` | The source could not be downloaded |
     | `INPUT_TOO_LARGE` | Input exceeded the model's limits |
+    | `INPUT_REAL_PERSON` | The input image shows a clearly visible real person, which the model provider does not accept (Seedance image-to-video) |
     | `TIMEOUT` | The job exceeded its time budget |
     | `CAPACITY_UNAVAILABLE` | No capacity was available for the model |
     | `PROCESSING_FAILED` | Inference failed for another reason |
