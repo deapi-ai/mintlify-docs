@@ -97,14 +97,14 @@ Alongside the models running on deAPI's own decentralized GPU network, the model
 
 **Nothing changes on your side.** Partner models are returned by the same [Model Selection](/api/v2/utilities/models) endpoint, listed as external models with their own `slug`, `inference_types`, and `info` (limits, features, defaults). You discover and call them exactly like any other model — fetch the list, pick a `slug`, and pass it as the `model` parameter.
 
-**How to identify one.** A partner model carries the `experimental` tag in its `tags` array, and its `status` is `test_model` (native fleet models are `standard_model`):
+**How to identify one.** A partner model carries the `external` tag in its `tags` array, and its `status` is `test_model` (native fleet models are `standard_model`):
 
 ```json
 {
   "name": "GPT Image 2",
   "slug": "gpt-image-2",
   "inference_types": ["img2img", "txt2img"],
-  "tags": ["experimental"],
+  "tags": ["external"],
   "status": "test_model"
 }
 ```

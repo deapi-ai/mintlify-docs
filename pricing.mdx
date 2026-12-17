@@ -45,7 +45,7 @@ Example pricing is shown below for reference; exact, up-to-date rates are always
 
 ### Partner (external) model pricing
 
-Some models in the catalogue run on our partners' infrastructure rather than on deAPI's own GPU network — see [Partner (external) models](/models#partner-external-models). You can recognise them by the `experimental` tag and `status: test_model` in the model list. They are billed differently from native fleet models.
+Some models in the catalogue run on our partners' infrastructure rather than on deAPI's own GPU network — see [Partner (external) models](/models#partner-external-models). You can recognise them by the `external` tag and `status: test_model` in the model list. They are billed differently from native fleet models.
 
 <Warning>
   For partner models, `/price` returns an **estimate, not a fixed rate**. The response carries `is_estimated: true`, and the amount you are finally charged is settled **after** the job completes.
