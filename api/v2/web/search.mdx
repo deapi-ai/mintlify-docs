@@ -24,7 +24,7 @@ Search the live web and get ranked results in a single call — optionally with 
 
 Leave `include` out to get only `url`, `title` and whatever metadata the page exposes (`published_at`, `author`, `image`). Add any of these to `include` to get page content in the same call:
 
-- **`text`** — the page as clean text. `true` returns up to 20,000 characters; `{"max_length": 5000}` sets your own cap (1–100,000).
+- **`text`** — the page as clean text. `true` returns up to 20,000 characters; `{"max_length": 5000}` sets your own cap (1–100,000). `include.text.links` is refused with 422. To get a page's links, read it with [Web Contents](/api/v2/web/contents#links-and-html) and `"text": {"links": true}`.
 - **`excerpts`** — the passages most relevant to your `query`. `{"query": "..."}` steers them towards a different question.
 - **`summary`** — an AI-written summary of each result (`balanced` mode only). `{"query": "..."}` focuses it on a question.
 - **`freshness_hours`** — how old a stored copy of a page may be, in hours (0–720), before it is fetched again; `0` always fetches the page live. Leave it out to accept the stored copy. `balanced` mode only — in `quick` mode it is refused with 422.

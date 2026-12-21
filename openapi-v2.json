@@ -10607,6 +10607,45 @@
                     }
                 }
             },
+            "WebContentsTextOption": {
+                "description": "Full page text. `true` returns up to **20 000 characters** per page as Markdown without links. Pass an object to set the cap, keep the links or get HTML instead. Longer pages are cut at the limit. Neither option changes the price.",
+                "oneOf": [
+                    {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "max_length": {
+                                "description": "Maximum number of characters of text returned per page. Longer pages are cut at the limit.",
+                                "type": "integer",
+                                "example": 60000,
+                                "default": 20000,
+                                "maximum": 100000,
+                                "minimum": 1
+                            },
+                            "links": {
+                                "description": "Keep the page's links in the Markdown text as `[label](https://...)`, with absolute URLs. Use it to find the documents a page links to, such as PDFs. There is no separate list of links in the result: parse them from `text`. Only on `/web/contents`; in `/web/search` it is refused with 422.",
+                                "type": "boolean",
+                                "default": false,
+                                "example": true
+                            },
+                            "format": {
+                                "description": "`markdown` (default) or `html`: cleaned HTML with links kept as `<a href>`, returned in `text`. HTML is built when the page is fetched, so if `text` comes back as Markdown, send the request again with `freshness_hours: 0`. `max_length` counts the HTML characters.",
+                                "type": "string",
+                                "enum": [
+                                    "markdown",
+                                    "html"
+                                ],
+                                "default": "markdown",
+                                "example": "html"
+                            }
+                        }
+                    }
+                ]
+            },
             "WebContentsRequestBody": {
                 "description": "Fetch the content of known pages. `urls` is required, and at least one of `text`, `excerpts` or `summary` must be requested — each is billed separately, so asking for none would be a paid call for nothing (422). A top-level field the API does not know is ignored without an error, so check the spelling of optional fields. The same body is accepted by `POST /api/v2/web/contents/price`.",
                 "required": [
@@ -10625,7 +10664,7 @@
                         "minItems": 1
                     },
                     "text": {
-                        "$ref": "#/components/schemas/WebTextOption"
+                        "$ref": "#/components/schemas/WebContentsTextOption"
                     },
                     "excerpts": {
                         "$ref": "#/components/schemas/WebQueryOption"
