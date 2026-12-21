@@ -13,11 +13,31 @@ Read up to 20 web pages in one call and get each page's clean text, its most rel
 
 Send at least one of these; a request with none of them is refused with **422**.
 
-- **`text`** — the page as clean text. `true` returns up to 20,000 characters; `{"max_length": 50000}` sets your own cap (1–100,000).
+- **`text`** — the page as clean text, in Markdown. `true` returns up to 20,000 characters; `{"max_length": 50000}` sets your own cap (1–100,000). To keep the page's links, see [Links and HTML](#links-and-html).
 - **`excerpts`** — the most relevant passages. Pass `{"query": "..."}` to say what they should be about.
 - **`summary`** — an AI-written summary. Pass `{"query": "..."}` to focus it on a question.
 
 `urls` takes 1–20 `http(s)` URLs, each up to 2,048 characters, with no duplicates — a repeated URL is refused with **422**.
+
+### Links and HTML
+
+By default `text` comes without links. Two options of the `text` object change that; neither changes the price:
+
+- **`"links": true`** keeps links in the Markdown as `[label](https://...)`, with absolute URLs. Use it when you need the documents a page points to, such as PDF attachments of an announcement.
+- **`"format": "html"`** returns cleaned HTML instead of Markdown, with links kept as `<a href="...">`. HTML is built when the page is fetched. If `text` comes back as Markdown, send the request again with `"freshness_hours": 0`. `max_length` counts HTML characters.
+
+```json
+{
+  "urls": ["https://example.com/announcement"],
+  "text": { "links": true, "max_length": 50000 }
+}
+```
+
+```json
+"text": "## Documents\n\n- [Announcement](https://example.com/files/announcement.pdf)\n- [Terms](https://example.com/files/terms.pdf)"
+```
+
+There is no separate list of links in the result: extract them from `text`. `links` is available only here; in [Web Search](/api/v2/web/search) `include.text.links` is refused with **422**. An unknown key inside `text` is also refused with 422. Unknown top-level fields work differently (see the warning under Errors), so `"links": true` at the top level or an `extras` object is ignored and the text comes without links.
 
 ### Fresh or stored copy
 
