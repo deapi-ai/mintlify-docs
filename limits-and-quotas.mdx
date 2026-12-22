@@ -76,7 +76,7 @@ Basic accounts have conservative limits designed for testing and evaluation. For
 | `/api/v2/images/generations` | `gpt-image-2`, `gpt-image-2.5`, `gpt-image-2.6`, `nano-banana-2`, `nano-banana-2.1` | Read response headers | Read response headers |
 | `/api/v2/images/edits` | `gpt-image-2`, `gpt-image-2.5`, `gpt-image-2.6`, `nano-banana-2.1` | Read response headers | Read response headers |
 | `/api/v2/images/ocr` | `LightOnOcr_3_4B_Q8` | 5 | 50 |
-| `/api/v2/videos/generations`, `/api/v2/videos/animations` | `seedance-2.5`, `seedance-2.5-flash`, `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` | Read response headers | Read response headers |
+| `/api/v2/videos/generations`, `/api/v2/videos/animations` | `seedance-2.6`, `seedance-2.6-flash`, `seedance-2.5`, `seedance-2.5-flash`, `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` | Read response headers | Read response headers |
 | `/api/v2/videos/descriptions` | `Marlin_2B` | 1 | 10 |
 | `/api/v2/web/search`, `/api/v2/web/contents` | — | 2 | 50 |
 
@@ -156,6 +156,10 @@ Partner model limits may change.
 | `nano-banana-2` | `/api/v2/images/generations` | 20 | 500 |
 | `nano-banana-2.1` | `/api/v2/images/generations` | 18 | 1,000 |
 | `nano-banana-2.1` | `/api/v2/images/edits` | 14 | 1,000 |
+| `seedance-2.6` | `/api/v2/videos/generations` | 1 | 300 |
+| `seedance-2.6` | `/api/v2/videos/animations` | 1 | 300 |
+| `seedance-2.6-flash` | `/api/v2/videos/generations` | 1 | 300 |
+| `seedance-2.6-flash` | `/api/v2/videos/animations` | 1 | 300 |
 | `seedance-2.5` | `/api/v2/videos/generations` | 1 | 300 |
 | `seedance-2.5` | `/api/v2/videos/animations` | 1 | 300 |
 | `seedance-2.5-flash` | `/api/v2/videos/generations` | 1 | 300 |
